@@ -1438,11 +1438,6 @@ export interface components {
             /** @description Clickable example searches. */
             exampleQueries: string[];
         };
-        CsrfToken: {
-            token?: string;
-            parameterName?: string;
-            headerName?: string;
-        };
         DeleteAccountRequest: {
             password: string;
         };
@@ -2526,9 +2521,7 @@ export interface operations {
     };
     csrf: {
         parameters: {
-            query: {
-                token: components["schemas"]["CsrfToken"];
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;

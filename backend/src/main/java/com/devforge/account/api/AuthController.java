@@ -27,6 +27,7 @@ import com.devforge.common.web.ApiException;
 import com.devforge.common.web.ErrorCode;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -55,7 +56,7 @@ public class AuthController {
     @GetMapping("/csrf")
     @Operation(summary = "Issue the XSRF-TOKEN cookie", description = "Call once on app start; the SPA echoes "
             + "the cookie value in the X-XSRF-TOKEN header on state-changing requests.")
-    public ResponseEntity<Void> csrf(CsrfToken token) {
+    public ResponseEntity<Void> csrf(@Parameter(hidden = true) CsrfToken token) {
         // Touching the token makes the repository write the cookie.
         token.getToken();
         return ResponseEntity.noContent().build();

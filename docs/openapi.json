@@ -1425,14 +1425,6 @@
         "summary" : "Issue the XSRF-TOKEN cookie",
         "description" : "Call once on app start; the SPA echoes the cookie value in the X-XSRF-TOKEN header on state-changing requests.",
         "operationId" : "csrf",
-        "parameters" : [ {
-          "name" : "token",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "$ref" : "#/components/schemas/CsrfToken"
-          }
-        } ],
         "responses" : {
           "200" : {
             "description" : "OK"
@@ -3602,20 +3594,6 @@
           }
         },
         "required" : [ "complexities", "difficulties", "durations", "exampleQueries", "mustInclude", "orientations", "projectTypes", "teamSizes", "technologyPreferences" ]
-      },
-      "CsrfToken" : {
-        "type" : "object",
-        "properties" : {
-          "token" : {
-            "type" : "string"
-          },
-          "parameterName" : {
-            "type" : "string"
-          },
-          "headerName" : {
-            "type" : "string"
-          }
-        }
       },
       "DeleteAccountRequest" : {
         "type" : "object",
