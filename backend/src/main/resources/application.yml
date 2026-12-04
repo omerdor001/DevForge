@@ -1,0 +1,101 @@
+# Defaults suit local development. Every value can be overridden with environment variables;
+# the prod profile (application-prod.yml) removes the development fallbacks.
+spring:
+  application:
+    name: devforge
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/devforge}
+    username: ${DB_USERNAME:devforge}
+    password: ${DB_PASSWORD:devforge}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_batch_fetch_size: 50
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  session:
+    jdbc:
+      initialize-schema: never
+      cleanup-cron: "0 */15 * * * *"
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+  servlet:
+    session:
+      timeout: ${SESSION_TIMEOUT:7d}
+      cookie:
+        name: DEVFORGE_SESSION
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SECURE:false}
+
+springdoc:
+  api-docs:
+    path: /api/docs
+  swagger-ui:
+    path: /api/swagger-ui.html
+  default-produces-media-type: application/json
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]"
+
+devforge:
+  security:
+    # Comma-separated. Empty = same-origin only (recommended; the SPA is served behind the same host).
+    allowed-origins: ${ALLOWED_ORIGINS:}
+  rate-limit:
+    login-per-ip-per-minute: ${RATE_LIMIT_LOGIN_PER_IP:10}
+    login-per-email-per-minute: ${RATE_LIMIT_LOGIN_PER_EMAIL:10}
+    register-per-ip-per-minute: ${RATE_LIMIT_REGISTER_PER_IP:5}
+  ai:
+    provider: ${AI_PROVIDER:openai}
+    openai:
+      # Never commit a key: set OPENAI_API_KEY in the environment (.env for docker compose).
+      api-key: ${OPENAI_API_KEY:}
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+      standard-model: ${OPENAI_MODEL:gpt-5-mini}
+      fast-model: ${OPENAI_FAST_MODEL:gpt-5-nano}
+      reasoning-effort: ${OPENAI_REASONING_EFFORT:low}
+    limits:
+      discovery-per-hour: ${AI_DISCOVERY_PER_HOUR:15}
+      max-concurrent-jobs-per-user: 2
+      daily-token-budget: ${AI_DAILY_TOKEN_BUDGET:300000}
+      roadmap-per-hour: ${AI_ROADMAP_PER_HOUR:10}
+      explore-per-hour: ${AI_EXPLORE_PER_HOUR:10}
+    # USD per 1M tokens, for cost estimates in ai_usage. Update when provider pricing changes.
+    prices:
+      "[gpt-5-mini]":
+        input-per-million: 0.25
+        output-per-million: 2.00
+      "[gpt-5-nano]":
+        input-per-million: 0.05
+        output-per-million: 0.40
+    prompt-versions:
+      discovery: 1
+      roadmap: 1
+      explore: 1

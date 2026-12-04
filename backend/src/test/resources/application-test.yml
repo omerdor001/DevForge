@@ -1,0 +1,18 @@
+devforge:
+  rate-limit:
+    # All tests share 127.0.0.1, so IP limits are relaxed; per-email limits are tested explicitly.
+    login-per-ip-per-minute: 10000
+    register-per-ip-per-minute: 10000
+    login-per-email-per-minute: 3
+  ai:
+    # base-url and api-key point at FakeOpenAi (see IntegrationTest).
+    retry:
+      max-retries: 2
+      initial-backoff: 5ms
+      max-backoff: 20ms
+    limits:
+      discovery-per-hour: 1000
+      max-concurrent-jobs-per-user: 2
+      daily-token-budget: 0
+      roadmap-per-hour: 1000
+      explore-per-hour: 1000

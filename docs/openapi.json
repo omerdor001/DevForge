@@ -1,0 +1,3633 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "DevForge API",
+    "description" : "Session-cookie authenticated API. State-changing requests must send the X-XSRF-TOKEN header with the value of the XSRF-TOKEN cookie (obtain it via GET /api/v1/auth/csrf). Errors follow RFC 9457 (application/problem+json) with a stable `code` property.",
+    "version" : "v1"
+  },
+  "paths" : {
+    "/api/v1/settings" : {
+      "get" : {
+        "tags" : [ "Settings" ],
+        "summary" : "The current user's settings",
+        "operationId" : "get",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Settings" ],
+        "summary" : "Replace the current user's settings",
+        "operationId" : "update",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateSettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/saved-projects/{ideaId}" : {
+      "get" : {
+        "tags" : [ "Library" ],
+        "summary" : "The library entry of an idea",
+        "description" : "404 if the idea is not saved.",
+        "operationId" : "get_1",
+        "parameters" : [ {
+          "name" : "ideaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SavedProjectResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Library" ],
+        "summary" : "Save an idea (idempotent)",
+        "description" : "Saving an already saved idea returns the existing entry unchanged.",
+        "operationId" : "save",
+        "parameters" : [ {
+          "name" : "ideaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SavedProjectResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Library" ],
+        "summary" : "Remove an idea from the library (idempotent)",
+        "description" : "The idea itself is kept.",
+        "operationId" : "unsave",
+        "parameters" : [ {
+          "name" : "ideaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Library" ],
+        "summary" : "Change status, favorite or notes",
+        "description" : "Requires the current `version`.",
+        "operationId" : "update_1",
+        "parameters" : [ {
+          "name" : "ideaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateSavedProjectRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SavedProjectResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/roadmaps/{roadmapId}/phases/{phaseId}/order" : {
+      "put" : {
+        "tags" : [ "Roadmaps" ],
+        "summary" : "Reorder a phase, optionally moving tasks into it",
+        "description" : "Returns the updated roadmap.",
+        "operationId" : "reorder",
+        "parameters" : [ {
+          "name" : "roadmapId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "phaseId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReorderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoadmapResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profile" : {
+      "get" : {
+        "tags" : [ "Profile" ],
+        "summary" : "The current user's developer profile",
+        "description" : "404 NOT_FOUND until the profile has been created.",
+        "operationId" : "get_2",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Profile" ],
+        "summary" : "Create or replace the developer profile",
+        "description" : "Also completes onboarding. Unknown technology names are added as custom entries (\"Other\").",
+        "operationId" : "put",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/password" : {
+      "put" : {
+        "tags" : [ "Account" ],
+        "summary" : "Change the password",
+        "description" : "Requires the current password. Signs out every other session of this account; the current session stays signed in.",
+        "operationId" : "changePassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/roadmaps/{roadmapId}/tasks" : {
+      "post" : {
+        "tags" : [ "Roadmaps" ],
+        "summary" : "Add a custom task at the end of a phase",
+        "description" : "Returns the updated roadmap.",
+        "operationId" : "addTask",
+        "parameters" : [ {
+          "name" : "roadmapId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewTaskRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoadmapResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profile/skip-onboarding" : {
+      "post" : {
+        "tags" : [ "Profile" ],
+        "summary" : "Finish onboarding without creating a profile",
+        "operationId" : "skipOnboarding",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/ideas/{id}/variants" : {
+      "post" : {
+        "tags" : [ "Ideas" ],
+        "summary" : "Generate alternative versions of an idea",
+        "description" : "Returns 202 with a PENDING discovery request (mode VARIANT); poll GET /discovery/requests/{id}. The body is optional.",
+        "operationId" : "variants",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VariantRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiscoveryRequestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ideas/{ideaId}/stack-experiments" : {
+      "post" : {
+        "tags" : [ "Explore" ],
+        "summary" : "Compare technology stacks for the idea",
+        "description" : "Without stacks, three are suggested from the idea and your profile.",
+        "operationId" : "stacks",
+        "parameters" : [ {
+          "name" : "ideaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StackExperimentRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExplorationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ideas/{ideaId}/roadmaps" : {
+      "get" : {
+        "tags" : [ "Roadmaps" ],
+        "summary" : "Roadmap versions of the idea, newest first",
+        "operationId" : "versions",
+        "parameters" : [ {
+          "name" : "ideaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RoadmapVersionResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Roadmaps" ],
+        "summary" : "Generate or refine the idea's roadmap",
+        "description" : "Returns 202 with a PENDING roadmap version; poll GET /roadmaps/{id}. It becomes current when it succeeds. 409 JOB_RUNNING while another version of this idea is generating.",
+        "operationId" : "generate",
+        "parameters" : [ {
+          "name" : "ideaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GenerateRoadmapRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoadmapResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ideas/{ideaId}/architecture-challenge" : {
+      "post" : {
+        "tags" : [ "Explore" ],
+        "summary" : "Design the idea at Junior, Mid and Senior architecture levels",
+        "operationId" : "architecture",
+        "parameters" : [ {
+          "name" : "ideaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExplorationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/explore/compare" : {
+      "post" : {
+        "tags" : [ "Explore" ],
+        "summary" : "Compare two or three ideas",
+        "description" : "Returns 202 with a PENDING exploration; poll GET /explorations/{id}. 404 if any idea is not yours.",
+        "operationId" : "compare",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CompareRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExplorationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/explorations/{explorationId}/stacks/{stackKey}/adopt" : {
+      "post" : {
+        "tags" : [ "Explore" ],
+        "summary" : "Adopt a stack from a stack experiment",
+        "description" : "Starts alternative versions of the idea built with that stack: 202 with a VARIANT discovery request.",
+        "operationId" : "adopt",
+        "parameters" : [ {
+          "name" : "explorationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "stackKey",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiscoveryRequestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/discovery/surprise" : {
+      "post" : {
+        "tags" : [ "Discovery" ],
+        "summary" : "Generate interesting ideas from the profile alone",
+        "operationId" : "surprise",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiscoveryRequestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/discovery/search" : {
+      "post" : {
+        "tags" : [ "Discovery" ],
+        "summary" : "Start a natural-language search",
+        "description" : "Returns 202 with a PENDING request; poll GET /discovery/requests/{id}.",
+        "operationId" : "search",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SearchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiscoveryRequestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/discovery/requests/{id}/refine" : {
+      "post" : {
+        "tags" : [ "Discovery" ],
+        "summary" : "Refine a completed request without starting over",
+        "operationId" : "refine",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefineRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiscoveryRequestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/discovery/generate" : {
+      "post" : {
+        "tags" : [ "Discovery" ],
+        "summary" : "Start the guided generator",
+        "description" : "Null fields mean \"let AI recommend\".",
+        "operationId" : "generate_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WizardConfig"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiscoveryRequestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/register" : {
+      "post" : {
+        "tags" : [ "Auth" ],
+        "summary" : "Create an account and start a session",
+        "operationId" : "register",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login" : {
+      "post" : {
+        "tags" : [ "Auth" ],
+        "summary" : "Start a session with email and password",
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{taskId}" : {
+      "delete" : {
+        "tags" : [ "Roadmaps" ],
+        "summary" : "Delete a task",
+        "description" : "Returns the updated roadmap.",
+        "operationId" : "deleteTask",
+        "parameters" : [ {
+          "name" : "taskId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoadmapResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Roadmaps" ],
+        "summary" : "Edit a task or change its status",
+        "description" : "Requires the task's current `version`; DONE records the completion time. Returns the updated roadmap.",
+        "operationId" : "updateTask",
+        "parameters" : [ {
+          "name" : "taskId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateTaskRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoadmapResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/technologies" : {
+      "get" : {
+        "tags" : [ "Profile" ],
+        "summary" : "Search the curated technology catalog",
+        "operationId" : "searchTechnologies",
+        "parameters" : [ {
+          "name" : "query",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : ""
+          }
+        }, {
+          "name" : "category",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "LANGUAGE", "FRAMEWORK", "DATABASE", "TOOL" ]
+          }
+        }, {
+          "name" : "limit",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TechnologyResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/saved-projects" : {
+      "get" : {
+        "tags" : [ "Library" ],
+        "summary" : "Search and filter the library",
+        "description" : "All filters are optional and combine with AND. `status` may be repeated.",
+        "operationId" : "list",
+        "parameters" : [ {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "IDEA", "PLANNED", "IN_PROGRESS", "COMPLETED", "ARCHIVED" ]
+            }
+          }
+        }, {
+          "name" : "favorite",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "difficulty",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "ADVANCED", "EXPERT" ]
+          }
+        }, {
+          "name" : "tech",
+          "in" : "query",
+          "description" : "Technology name or slug, e.g. `Spring Boot`.",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "q",
+          "in" : "query",
+          "description" : "Text contained in the title or summary.",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "UPDATED",
+            "enum" : [ "UPDATED", "CREATED", "TITLE" ]
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseSavedProjectResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/saved-projects/options" : {
+      "get" : {
+        "tags" : [ "Library" ],
+        "summary" : "Selectable project statuses",
+        "operationId" : "options",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryOptionsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/roadmaps/{roadmapId}" : {
+      "get" : {
+        "tags" : [ "Roadmaps" ],
+        "summary" : "A roadmap version: status, phases, tasks and progress",
+        "operationId" : "get_3",
+        "parameters" : [ {
+          "name" : "roadmapId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoadmapResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/roadmaps/options" : {
+      "get" : {
+        "tags" : [ "Roadmaps" ],
+        "summary" : "Labels for phases, priorities, statuses, scopes and timeframes",
+        "operationId" : "options_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoadmapOptionsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profile/options" : {
+      "get" : {
+        "tags" : [ "Profile" ],
+        "summary" : "Selectable values and labels for profile fields, plus the curated catalog",
+        "operationId" : "options_2",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfileOptionsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me" : {
+      "get" : {
+        "tags" : [ "Account" ],
+        "summary" : "The current user",
+        "operationId" : "me",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Account" ],
+        "summary" : "Permanently delete the account and all its data",
+        "description" : "Requires the password. Ends every session of this account.",
+        "operationId" : "delete",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeleteAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/ideas" : {
+      "get" : {
+        "tags" : [ "Ideas" ],
+        "summary" : "The user's generated ideas, newest first",
+        "description" : "`recent=true` is the only supported listing today and may be omitted.",
+        "operationId" : "list_1",
+        "parameters" : [ {
+          "name" : "recent",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : true
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseIdeaSummaryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ideas/{id}" : {
+      "get" : {
+        "tags" : [ "Ideas" ],
+        "summary" : "A project idea with all details",
+        "description" : "404 if it does not exist or belongs to another user.",
+        "operationId" : "get_4",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdeaDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Ideas" ],
+        "summary" : "Delete an idea",
+        "description" : "Also removes it from the library. Variants of it are kept.",
+        "operationId" : "delete_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/ideas/{ideaId}/roadmap" : {
+      "get" : {
+        "tags" : [ "Roadmaps" ],
+        "summary" : "The idea's current roadmap",
+        "description" : "404 until a roadmap has succeeded.",
+        "operationId" : "current",
+        "parameters" : [ {
+          "name" : "ideaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoadmapResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ideas/{ideaId}/explorations" : {
+      "get" : {
+        "tags" : [ "Explore" ],
+        "summary" : "Explorations involving the idea, newest first",
+        "operationId" : "forIdea",
+        "parameters" : [ {
+          "name" : "ideaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "kind",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "COMPARISON", "ARCHITECTURE_CHALLENGE", "STACK_EXPERIMENT" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExplorationSummaryResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/explore/options" : {
+      "get" : {
+        "tags" : [ "Explore" ],
+        "summary" : "Scoring rubrics and labels for exploration results",
+        "operationId" : "options_3",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExploreOptionsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/explorations/{explorationId}" : {
+      "get" : {
+        "tags" : [ "Explore" ],
+        "summary" : "An exploration with its result",
+        "operationId" : "get_5",
+        "parameters" : [ {
+          "name" : "explorationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExplorationResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Explore" ],
+        "summary" : "Delete an exploration",
+        "description" : "409 JOB_RUNNING while it is running.",
+        "operationId" : "delete_2",
+        "parameters" : [ {
+          "name" : "explorationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/discovery/requests" : {
+      "get" : {
+        "tags" : [ "Discovery" ],
+        "summary" : "History of searches and generations, newest first",
+        "operationId" : "history",
+        "parameters" : [ {
+          "name" : "mode",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "SEARCH", "GENERATE", "SURPRISE", "VARIANT" ]
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseDiscoveryHistoryItemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/discovery/requests/{id}" : {
+      "get" : {
+        "tags" : [ "Discovery" ],
+        "summary" : "Status, interpretation, assumptions and ranked ideas of a request",
+        "operationId" : "get_6",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiscoveryRequestResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Discovery" ],
+        "summary" : "Delete a history entry",
+        "description" : "Its ideas are deleted too, except saved ones. 409 JOB_RUNNING while the request is still running.",
+        "operationId" : "delete_3",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/discovery/options" : {
+      "get" : {
+        "tags" : [ "Discovery" ],
+        "summary" : "Selectable values for filters and the generator, plus example searches",
+        "operationId" : "options_4",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiscoveryOptionsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/csrf" : {
+      "get" : {
+        "tags" : [ "Auth" ],
+        "summary" : "Issue the XSRF-TOKEN cookie",
+        "description" : "Call once on app start; the SPA echoes the cookie value in the X-XSRF-TOKEN header on state-changing requests.",
+        "operationId" : "csrf",
+        "parameters" : [ {
+          "name" : "token",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/CsrfToken"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "UpdateSettingsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "theme" : {
+            "type" : "string",
+            "enum" : [ "LIGHT", "DARK", "SYSTEM" ]
+          },
+          "defaultDiscoveryMode" : {
+            "type" : "string",
+            "enum" : [ "SEARCH", "GENERATE" ]
+          }
+        },
+        "required" : [ "defaultDiscoveryMode", "theme" ]
+      },
+      "SettingsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "theme" : {
+            "type" : "string",
+            "enum" : [ "LIGHT", "DARK", "SYSTEM" ]
+          },
+          "defaultDiscoveryMode" : {
+            "type" : "string",
+            "enum" : [ "SEARCH", "GENERATE" ]
+          }
+        },
+        "required" : [ "defaultDiscoveryMode", "theme" ]
+      },
+      "IdeaSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rank" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "summary" : {
+            "type" : "string"
+          },
+          "difficulty" : {
+            "type" : "string",
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "ADVANCED", "EXPERT" ]
+          },
+          "duration" : {
+            "type" : "string",
+            "enum" : [ "WEEKEND", "ONE_TO_TWO_WEEKS", "ONE_MONTH", "TWO_TO_THREE_MONTHS", "LONG_TERM" ]
+          },
+          "estimatedHours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "projectType" : {
+            "type" : "string",
+            "enum" : [ "REAL_WORLD_PRODUCT", "SAAS", "DEVELOPER_TOOL", "AUTOMATION_TOOL", "AI_APPLICATION", "ENTERPRISE_SYSTEM", "DISTRIBUTED_SYSTEM", "OPEN_SOURCE", "PERSONAL_PRODUCTIVITY" ]
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "complexity" : {
+            "type" : "string",
+            "enum" : [ "SMALL", "MEDIUM", "LARGE" ]
+          },
+          "matchExplanation" : {
+            "type" : "string",
+            "description" : "Why this idea matches the request and the developer."
+          },
+          "mainTechnologies" : {
+            "type" : "array",
+            "description" : "Up to six key technologies, language first.",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "saved" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SavedStateResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "The library entry; null when the idea is not saved."
+          }
+        },
+        "required" : [ "category", "complexity", "createdAt", "difficulty", "duration", "estimatedHours", "id", "mainTechnologies", "matchExplanation", "projectType", "rank", "saved", "summary", "title" ]
+      },
+      "RoadmapProgressResponse" : {
+        "type" : "object",
+        "description" : "Summary progress of a roadmap; percent is weighted by effort.",
+        "properties" : {
+          "roadmapId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "doneTasks" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalTasks" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "percent" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "doneTasks", "percent", "roadmapId", "totalTasks" ]
+      },
+      "SavedProjectResponse" : {
+        "type" : "object",
+        "properties" : {
+          "ideaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "IDEA", "PLANNED", "IN_PROGRESS", "COMPLETED", "ARCHIVED" ]
+          },
+          "favorite" : {
+            "type" : "boolean"
+          },
+          "notes" : {
+            "type" : [ "string", "null" ]
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "statusChangedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "idea" : {
+            "$ref" : "#/components/schemas/IdeaSummaryResponse"
+          },
+          "roadmap" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/RoadmapProgressResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Progress of the current roadmap; null without one."
+          }
+        },
+        "required" : [ "createdAt", "favorite", "idea", "ideaId", "notes", "roadmap", "status", "statusChangedAt", "updatedAt", "version" ]
+      },
+      "SavedStateResponse" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "enum" : [ "IDEA", "PLANNED", "IN_PROGRESS", "COMPLETED", "ARCHIVED" ]
+          },
+          "favorite" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Send back on PATCH /saved-projects/{ideaId} (optimistic locking)."
+          }
+        },
+        "required" : [ "favorite", "status", "version" ]
+      },
+      "ReorderRequest" : {
+        "type" : "object",
+        "description" : "The complete new order of the phase; ids from other phases move those tasks here.",
+        "properties" : {
+          "taskIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "taskIds" ]
+      },
+      "PhaseResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "phase" : {
+            "type" : "string",
+            "enum" : [ "PLANNING", "DESIGN", "DEVELOPMENT", "TESTING", "DEPLOYMENT" ]
+          },
+          "summary" : {
+            "type" : "string"
+          },
+          "tasks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskResponse"
+            }
+          },
+          "progress" : {
+            "$ref" : "#/components/schemas/ProgressResponse"
+          }
+        },
+        "required" : [ "id", "phase", "progress", "summary", "tasks" ]
+      },
+      "ProgressResponse" : {
+        "type" : "object",
+        "properties" : {
+          "doneTasks" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalTasks" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mvpDone" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mvpTotal" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "effortDone" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "effortTotal" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "percent" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "0-100, weighted by effort."
+          }
+        },
+        "required" : [ "doneTasks", "effortDone", "effortTotal", "mvpDone", "mvpTotal", "percent", "totalTasks" ]
+      },
+      "RoadmapResponse" : {
+        "type" : "object",
+        "description" : "A roadmap version. Poll while status is PENDING or RUNNING; phases are empty until it succeeded.",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ideaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "versionNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "current" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "RUNNING", "SUCCEEDED", "FAILED" ]
+          },
+          "timeframe" : {
+            "type" : "string",
+            "enum" : [ "WEEKEND", "ONE_TO_TWO_WEEKS", "ONE_MONTH", "TWO_TO_THREE_MONTHS", "LONG_TERM" ]
+          },
+          "hoursPerWeek" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "budgetHours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "refinement" : {
+            "type" : [ "string", "null" ]
+          },
+          "summary" : {
+            "type" : [ "string", "null" ]
+          },
+          "assumptions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "phases" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PhaseResponse"
+            }
+          },
+          "progress" : {
+            "$ref" : "#/components/schemas/ProgressResponse"
+          },
+          "errorCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "errorMessage" : {
+            "type" : [ "string", "null" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "completedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "assumptions", "budgetHours", "completedAt", "createdAt", "current", "errorCode", "errorMessage", "hoursPerWeek", "id", "ideaId", "phases", "progress", "refinement", "status", "summary", "timeframe", "versionNo" ]
+      },
+      "TaskResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "phaseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "effortHours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "priority" : {
+            "type" : "string",
+            "enum" : [ "LOW", "MEDIUM", "HIGH", "CRITICAL" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "TODO", "IN_PROGRESS", "DONE", "SKIPPED" ]
+          },
+          "scope" : {
+            "type" : "string",
+            "enum" : [ "MVP", "OPTIONAL" ]
+          },
+          "acceptanceCriteria" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "dependsOn" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "position" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "custom" : {
+            "type" : "boolean"
+          },
+          "completedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "acceptanceCriteria", "completedAt", "custom", "dependsOn", "description", "effortHours", "id", "phaseId", "position", "priority", "scope", "status", "title", "version" ]
+      },
+      "ProfileRequest" : {
+        "type" : "object",
+        "description" : "Full replacement of the developer profile. Empty collections are allowed.",
+        "properties" : {
+          "experienceLevel" : {
+            "type" : "string",
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "ADVANCED", "PROFESSIONAL" ]
+          },
+          "preferredDuration" : {
+            "type" : "string",
+            "enum" : [ "WEEKEND", "ONE_TO_TWO_WEEKS", "ONE_MONTH", "TWO_TO_THREE_MONTHS", "LONG_TERM" ]
+          },
+          "interests" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "AI_MACHINE_LEARNING", "BACKEND", "FULL_STACK", "DEVOPS", "CYBERSECURITY", "AUTOMATION", "CLOUD_COMPUTING", "DISTRIBUTED_SYSTEMS", "DATA_ENGINEERING", "MOBILE", "DEVELOPER_TOOLS" ]
+            },
+            "uniqueItems" : true
+          },
+          "learningObjectives" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "LEARN_NEW_TECHNOLOGY", "ARCHITECTURE_AND_DESIGN", "PRACTICE_BACKEND_OR_FRONTEND", "BUILD_PORTFOLIO", "EXPLORE_AI", "SOLVE_REAL_PROBLEMS", "TESTING_AND_DEVOPS" ]
+            },
+            "uniqueItems" : true
+          },
+          "orientations" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "PERSONAL_USE", "PORTFOLIO", "COMMERCIAL" ]
+            },
+            "uniqueItems" : true
+          },
+          "technologies" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TechnologyEntry"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "experienceLevel", "interests", "learningObjectives", "orientations", "technologies" ]
+      },
+      "TechnologyEntry" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "LANGUAGE", "FRAMEWORK", "DATABASE", "TOOL" ]
+          },
+          "relation" : {
+            "type" : "string",
+            "enum" : [ "KNOWN", "PRACTICE", "LEARN" ]
+          }
+        },
+        "required" : [ "category", "name", "relation" ]
+      },
+      "ProfileResponse" : {
+        "type" : "object",
+        "properties" : {
+          "experienceLevel" : {
+            "type" : "string",
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "ADVANCED", "PROFESSIONAL" ]
+          },
+          "preferredDuration" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "WEEKEND", "ONE_TO_TWO_WEEKS", "ONE_MONTH", "TWO_TO_THREE_MONTHS", "LONG_TERM" ]
+          },
+          "interests" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "AI_MACHINE_LEARNING", "BACKEND", "FULL_STACK", "DEVOPS", "CYBERSECURITY", "AUTOMATION", "CLOUD_COMPUTING", "DISTRIBUTED_SYSTEMS", "DATA_ENGINEERING", "MOBILE", "DEVELOPER_TOOLS" ]
+            },
+            "uniqueItems" : true
+          },
+          "learningObjectives" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "LEARN_NEW_TECHNOLOGY", "ARCHITECTURE_AND_DESIGN", "PRACTICE_BACKEND_OR_FRONTEND", "BUILD_PORTFOLIO", "EXPLORE_AI", "SOLVE_REAL_PROBLEMS", "TESTING_AND_DEVOPS" ]
+            },
+            "uniqueItems" : true
+          },
+          "orientations" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "PERSONAL_USE", "PORTFOLIO", "COMMERCIAL" ]
+            },
+            "uniqueItems" : true
+          },
+          "technologies" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProfileTechnologyResponse"
+            }
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "experienceLevel", "interests", "learningObjectives", "orientations", "preferredDuration", "technologies", "updatedAt" ]
+      },
+      "ProfileTechnologyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "technology" : {
+            "$ref" : "#/components/schemas/TechnologyResponse"
+          },
+          "relation" : {
+            "type" : "string",
+            "enum" : [ "KNOWN", "PRACTICE", "LEARN" ]
+          }
+        },
+        "required" : [ "relation", "technology" ]
+      },
+      "TechnologyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "LANGUAGE", "FRAMEWORK", "DATABASE", "TOOL" ]
+          },
+          "curated" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "category", "curated", "id", "name", "slug" ]
+      },
+      "ChangePasswordRequest" : {
+        "type" : "object",
+        "properties" : {
+          "currentPassword" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "newPassword" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "currentPassword", "newPassword" ]
+      },
+      "NewTaskRequest" : {
+        "type" : "object",
+        "properties" : {
+          "phaseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 160,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "effortHours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "priority" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "LOW", "MEDIUM", "HIGH", "CRITICAL" ]
+          },
+          "scope" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "MVP", "OPTIONAL" ]
+          },
+          "acceptanceCriteria" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "string",
+              "maxLength" : 300,
+              "minLength" : 0
+            }
+          }
+        },
+        "required" : [ "phaseId", "title" ]
+      },
+      "VariantRequest" : {
+        "type" : "object",
+        "properties" : {
+          "instruction" : {
+            "type" : [ "string", "null" ],
+            "description" : "Optional direction, e.g. \"Make it a CLI\".",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        }
+      },
+      "DiscoveryRequestResponse" : {
+        "type" : "object",
+        "description" : "A search, generation, surprise or refinement. Poll until status is SUCCEEDED or FAILED.",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "SEARCH", "GENERATE", "SURPRISE", "VARIANT" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "RUNNING", "SUCCEEDED", "FAILED" ]
+          },
+          "parentId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The request this one refines."
+          },
+          "parentIdeaId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "For VARIANT requests: the idea being varied."
+          },
+          "query" : {
+            "type" : [ "string", "null" ],
+            "description" : "Search text, or the instruction of a VARIANT request."
+          },
+          "refinement" : {
+            "type" : [ "string", "null" ]
+          },
+          "filters" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SearchFilters"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "wizardConfig" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/WizardConfig"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "interpretation" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/InterpretationResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "assumptions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "ideas" : {
+            "type" : "array",
+            "description" : "Ranked ideas; empty until the request succeeded.",
+            "items" : {
+              "$ref" : "#/components/schemas/IdeaSummaryResponse"
+            }
+          },
+          "errorCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "errorMessage" : {
+            "type" : [ "string", "null" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "completedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "assumptions", "completedAt", "createdAt", "errorCode", "errorMessage", "filters", "id", "ideas", "interpretation", "mode", "parentId", "parentIdeaId", "query", "refinement", "status", "wizardConfig" ]
+      },
+      "InterpretationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "type" : "string"
+          },
+          "difficulty" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "ADVANCED", "EXPERT" ]
+          },
+          "technologies" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "duration" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "WEEKEND", "ONE_TO_TWO_WEEKS", "ONE_MONTH", "TWO_TO_THREE_MONTHS", "LONG_TERM" ]
+          },
+          "learningObjectives" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "projectType" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "REAL_WORLD_PRODUCT", "SAAS", "DEVELOPER_TOOL", "AUTOMATION_TOOL", "AI_APPLICATION", "ENTERPRISE_SYSTEM", "DISTRIBUTED_SYSTEM", "OPEN_SOURCE", "PERSONAL_PRODUCTIVITY" ]
+          },
+          "domain" : {
+            "type" : "string"
+          },
+          "constraints" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "category", "constraints", "difficulty", "domain", "duration", "learningObjectives", "projectType", "technologies" ]
+      },
+      "SearchFilters" : {
+        "type" : "object",
+        "properties" : {
+          "difficulty" : {
+            "type" : "string",
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "ADVANCED", "EXPERT" ]
+          },
+          "technologies" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 40,
+              "minLength" : 0
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "category" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "duration" : {
+            "type" : "string",
+            "enum" : [ "WEEKEND", "ONE_TO_TWO_WEEKS", "ONE_MONTH", "TWO_TO_THREE_MONTHS", "LONG_TERM" ]
+          },
+          "projectType" : {
+            "type" : "string",
+            "enum" : [ "REAL_WORLD_PRODUCT", "SAAS", "DEVELOPER_TOOL", "AUTOMATION_TOOL", "AI_APPLICATION", "ENTERPRISE_SYSTEM", "DISTRIBUTED_SYSTEM", "OPEN_SOURCE", "PERSONAL_PRODUCTIVITY" ]
+          },
+          "aiRequired" : {
+            "type" : "boolean"
+          },
+          "externalApisRequired" : {
+            "type" : "boolean"
+          },
+          "portfolioOriented" : {
+            "type" : "boolean"
+          },
+          "realWorldProduct" : {
+            "type" : "boolean"
+          },
+          "teamSize" : {
+            "type" : "string",
+            "enum" : [ "SOLO", "TEAM" ]
+          }
+        },
+        "required" : [ "technologies" ]
+      },
+      "WizardConfig" : {
+        "type" : "object",
+        "properties" : {
+          "difficulty" : {
+            "type" : "string",
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "ADVANCED", "EXPERT" ]
+          },
+          "duration" : {
+            "type" : "string",
+            "enum" : [ "WEEKEND", "ONE_TO_TWO_WEEKS", "ONE_MONTH", "TWO_TO_THREE_MONTHS", "LONG_TERM" ]
+          },
+          "projectType" : {
+            "type" : "string",
+            "enum" : [ "REAL_WORLD_PRODUCT", "SAAS", "DEVELOPER_TOOL", "AUTOMATION_TOOL", "AI_APPLICATION", "ENTERPRISE_SYSTEM", "DISTRIBUTED_SYSTEM", "OPEN_SOURCE", "PERSONAL_PRODUCTIVITY" ]
+          },
+          "technologyPreference" : {
+            "type" : "string",
+            "enum" : [ "EXISTING_STACK", "LEARN_NEW", "MIX", "AI_CHOOSES" ]
+          },
+          "complexity" : {
+            "type" : "string",
+            "enum" : [ "SMALL", "MEDIUM", "LARGE" ]
+          },
+          "teamSize" : {
+            "type" : "string",
+            "enum" : [ "SOLO", "TEAM" ]
+          },
+          "orientation" : {
+            "type" : "string",
+            "enum" : [ "PERSONAL_USE", "PORTFOLIO", "COMMERCIAL" ]
+          },
+          "mustInclude" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "AI_CAPABILITIES", "EXTERNAL_APIS", "AUTHENTICATION", "DEPLOYMENT", "TESTING_CICD" ]
+            },
+            "uniqueItems" : true
+          },
+          "freeText" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "mustInclude" ]
+      },
+      "StackExperimentRequest" : {
+        "type" : "object",
+        "description" : "Two or three stacks to compare, each a list of technology names. Omit for suggestions.",
+        "properties" : {
+          "stacks" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              },
+              "maxItems" : 8,
+              "minItems" : 0
+            },
+            "maxItems" : 3,
+            "minItems" : 0
+          }
+        }
+      },
+      "ArchitectureOutput" : {
+        "type" : "object",
+        "properties" : {
+          "levels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LevelOutput"
+            },
+            "maxItems" : 3,
+            "minItems" : 3
+          }
+        },
+        "required" : [ "levels" ]
+      },
+      "CompareOutput" : {
+        "type" : "object",
+        "properties" : {
+          "ideas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IdeaAssessment"
+            },
+            "maxItems" : 3,
+            "minItems" : 2
+          },
+          "recommendation" : {
+            "$ref" : "#/components/schemas/Recommendation"
+          },
+          "caveats" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "maxItems" : 6,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "caveats", "ideas", "recommendation" ]
+      },
+      "ComparedIdea" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "ideaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "summary" : {
+            "type" : "string"
+          },
+          "difficulty" : {
+            "type" : "string",
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "ADVANCED", "EXPERT" ]
+          },
+          "duration" : {
+            "type" : "string",
+            "enum" : [ "WEEKEND", "ONE_TO_TWO_WEEKS", "ONE_MONTH", "TWO_TO_THREE_MONTHS", "LONG_TERM" ]
+          },
+          "estimatedHours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "complexity" : {
+            "type" : "string",
+            "enum" : [ "SMALL", "MEDIUM", "LARGE" ]
+          },
+          "mainTechnologies" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "complexity", "difficulty", "duration", "estimatedHours", "ideaId", "key", "mainTechnologies", "summary", "title" ]
+      },
+      "Comparison" : {
+        "type" : "object",
+        "properties" : {
+          "ideas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ComparedIdea"
+            }
+          },
+          "assessment" : {
+            "$ref" : "#/components/schemas/CompareOutput"
+          }
+        },
+        "required" : [ "assessment", "ideas" ]
+      },
+      "Component" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "name" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "CLIENT", "GATEWAY", "SERVICE", "WORKER", "CACHE", "QUEUE", "DATABASE", "STORAGE", "EXTERNAL" ]
+          },
+          "responsibility" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "key", "name", "responsibility", "type" ]
+      },
+      "Connection" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "to" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "label" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "from", "label", "to" ]
+      },
+      "CriterionScore" : {
+        "type" : "object",
+        "properties" : {
+          "criterion" : {
+            "type" : "string",
+            "enum" : [ "LEARNING_VALUE", "PORTFOLIO_VALUE", "ARCHITECTURE_COMPLEXITY", "IMPLEMENTATION_CHALLENGES", "SCALABILITY_POTENTIAL", "SCOPE" ]
+          },
+          "score" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1
+          },
+          "rationale" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "criterion", "rationale", "score" ]
+      },
+      "ExplorationResponse" : {
+        "type" : "object",
+        "description" : "Poll while status is PENDING or RUNNING. Once SUCCEEDED, the field for its kind is set.",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "COMPARISON", "ARCHITECTURE_CHALLENGE", "STACK_EXPERIMENT" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "RUNNING", "SUCCEEDED", "FAILED" ]
+          },
+          "ideas" : {
+            "type" : "array",
+            "description" : "The ideas it is about that still exist.",
+            "items" : {
+              "$ref" : "#/components/schemas/IdeaRefResponse"
+            }
+          },
+          "requestedStacks" : {
+            "type" : "array",
+            "description" : "Stack experiments: the stacks the user asked for (empty = suggestions).",
+            "items" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            }
+          },
+          "comparison" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Comparison"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "architecture" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ArchitectureOutput"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "stackExperiment" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/StackExperiment"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "errorCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "errorMessage" : {
+            "type" : [ "string", "null" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "completedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "architecture", "comparison", "completedAt", "createdAt", "errorCode", "errorMessage", "id", "ideas", "kind", "requestedStacks", "stackExperiment", "status" ]
+      },
+      "IdeaAssessment" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "ratings" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CriterionScore"
+            },
+            "maxItems" : 10,
+            "minItems" : 1
+          },
+          "strengths" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "maxItems" : 5,
+            "minItems" : 1
+          },
+          "weaknesses" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "maxItems" : 5,
+            "minItems" : 1
+          }
+        },
+        "required" : [ "key", "ratings", "strengths", "weaknesses" ]
+      },
+      "IdeaRefResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "title" ]
+      },
+      "LevelOutput" : {
+        "type" : "object",
+        "properties" : {
+          "level" : {
+            "type" : "string",
+            "enum" : [ "JUNIOR", "MID", "SENIOR" ]
+          },
+          "title" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "overview" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "components" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Component"
+            },
+            "maxItems" : 12,
+            "minItems" : 2
+          },
+          "connections" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Connection"
+            },
+            "maxItems" : 24,
+            "minItems" : 1
+          },
+          "technologies" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TechnologyChoice"
+            },
+            "maxItems" : 12,
+            "minItems" : 1
+          },
+          "dataFlow" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "maxItems" : 10,
+            "minItems" : 2
+          },
+          "tradeoffs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "maxItems" : 8,
+            "minItems" : 1
+          },
+          "complexity" : {
+            "type" : "string",
+            "enum" : [ "LOW", "MEDIUM", "HIGH" ]
+          },
+          "complexityNotes" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "operations" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "maxItems" : 8,
+            "minItems" : 1
+          },
+          "whenAppropriate" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "complexity", "complexityNotes", "components", "connections", "dataFlow", "level", "operations", "overview", "technologies", "title", "tradeoffs", "whenAppropriate" ]
+      },
+      "Recommendation" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "reasoning" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "alternatives" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "alternatives", "key", "reasoning" ]
+      },
+      "StackExperiment" : {
+        "type" : "object",
+        "properties" : {
+          "suggested" : {
+            "type" : "boolean"
+          },
+          "result" : {
+            "$ref" : "#/components/schemas/StackOutput"
+          }
+        },
+        "required" : [ "result", "suggested" ]
+      },
+      "StackOption" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "name" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "technologies" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "maxItems" : 10,
+            "minItems" : 1
+          },
+          "summary" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "ratings" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StackScore"
+            },
+            "maxItems" : 10,
+            "minItems" : 1
+          },
+          "fitForYou" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "pros" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "maxItems" : 6,
+            "minItems" : 1
+          },
+          "cons" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "maxItems" : 6,
+            "minItems" : 1
+          }
+        },
+        "required" : [ "cons", "fitForYou", "key", "name", "pros", "ratings", "summary", "technologies" ]
+      },
+      "StackOutput" : {
+        "type" : "object",
+        "properties" : {
+          "stacks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StackOption"
+            },
+            "maxItems" : 3,
+            "minItems" : 2
+          },
+          "verdict" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "bestFitKey" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "bestFitKey", "stacks", "verdict" ]
+      },
+      "StackScore" : {
+        "type" : "object",
+        "properties" : {
+          "criterion" : {
+            "type" : "string",
+            "enum" : [ "DEVELOPMENT_COMPLEXITY", "LEARNING_VALUE", "ECOSYSTEM", "PERFORMANCE", "SCALABILITY", "DEPLOYMENT", "PROJECT_FIT" ]
+          },
+          "score" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1
+          },
+          "rationale" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "criterion", "rationale", "score" ]
+      },
+      "TechnologyChoice" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "purpose" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "name", "purpose" ]
+      },
+      "GenerateRoadmapRequest" : {
+        "type" : "object",
+        "description" : "All fields optional. Without a refinement a fresh roadmap is generated.",
+        "properties" : {
+          "timeframe" : {
+            "type" : [ "string", "null" ],
+            "description" : "Defaults to the idea's estimated duration.",
+            "enum" : [ "WEEKEND", "ONE_TO_TWO_WEEKS", "ONE_MONTH", "TWO_TO_THREE_MONTHS", "LONG_TERM" ]
+          },
+          "hoursPerWeek" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "Hours available per week (1-80, default 10)."
+          },
+          "refinement" : {
+            "type" : [ "string", "null" ],
+            "description" : "How to change the current roadmap.",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        }
+      },
+      "CompareRequest" : {
+        "type" : "object",
+        "properties" : {
+          "ideaIds" : {
+            "type" : "array",
+            "description" : "Two or three of your ideas.",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 3,
+            "minItems" : 2
+          }
+        },
+        "required" : [ "ideaIds" ]
+      },
+      "SearchRequest" : {
+        "type" : "object",
+        "properties" : {
+          "query" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "filters" : {
+            "$ref" : "#/components/schemas/SearchFilters",
+            "description" : "Optional; refines the query rather than replacing it."
+          }
+        },
+        "required" : [ "query" ]
+      },
+      "RefineRequest" : {
+        "type" : "object",
+        "properties" : {
+          "instruction" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "filters" : {
+            "$ref" : "#/components/schemas/SearchFilters",
+            "description" : "Optional new filters (search requests only)."
+          }
+        },
+        "required" : [ "instruction" ]
+      },
+      "RegisterRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "displayName" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "displayName", "email", "password" ]
+      },
+      "MeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "onboardingCompleted" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "displayName", "email", "id", "onboardingCompleted" ]
+      },
+      "LoginRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "email", "password" ]
+      },
+      "UpdateTaskRequest" : {
+        "type" : "object",
+        "description" : "Omitted fields are unchanged. dependsOn replaces all dependencies.",
+        "properties" : {
+          "title" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 160,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "effortHours" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "priority" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "LOW", "MEDIUM", "HIGH", "CRITICAL" ]
+          },
+          "status" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "TODO", "IN_PROGRESS", "DONE", "SKIPPED" ]
+          },
+          "scope" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "MVP", "OPTIONAL" ]
+          },
+          "acceptanceCriteria" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "string",
+              "maxLength" : 300,
+              "minLength" : 0
+            }
+          },
+          "dependsOn" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "version" ]
+      },
+      "UpdateSavedProjectRequest" : {
+        "type" : "object",
+        "description" : "Omitted fields are left unchanged. An empty notes string clears the notes.",
+        "properties" : {
+          "status" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "IDEA", "PLANNED", "IN_PROGRESS", "COMPLETED", "ARCHIVED" ]
+          },
+          "favorite" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "notes" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 10000,
+            "minLength" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The version this edit is based on; a stale version returns 409 CONFLICT_VERSION."
+          }
+        },
+        "required" : [ "version" ]
+      },
+      "PageResponseSavedProjectResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SavedProjectResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "LibraryOptionsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "statuses" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          }
+        },
+        "required" : [ "statuses" ]
+      },
+      "OptionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "value" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "description", "label", "value" ]
+      },
+      "RoadmapOptionsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "phases" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "priorities" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "statuses" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "scopes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "timeframes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "defaultHoursPerWeek" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "defaultHoursPerWeek", "phases", "priorities", "scopes", "statuses", "timeframes" ]
+      },
+      "ProfileOptionsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "experienceLevels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "interests" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "learningObjectives" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "durations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "orientations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "technologyCategories" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "technologyRelations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "suggestedTechnologies" : {
+            "type" : "array",
+            "description" : "The curated catalog, ordered by category then name.",
+            "items" : {
+              "$ref" : "#/components/schemas/TechnologyResponse"
+            }
+          }
+        },
+        "required" : [ "durations", "experienceLevels", "interests", "learningObjectives", "orientations", "suggestedTechnologies", "technologyCategories", "technologyRelations" ]
+      },
+      "PageResponseIdeaSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IdeaSummaryResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "AlternativeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "replaces" : {
+            "type" : "string"
+          },
+          "tradeoff" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "replaces", "tradeoff" ]
+      },
+      "IdeaDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "summary" : {
+            "$ref" : "#/components/schemas/IdeaSummaryResponse"
+          },
+          "discoveryRequestId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "parentIdeaId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "features" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IdeaFeatureResponse"
+            }
+          },
+          "technologies" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IdeaTechnologyResponse"
+            }
+          },
+          "details" : {
+            "$ref" : "#/components/schemas/IdeaDetailsResponse"
+          }
+        },
+        "required" : [ "details", "discoveryRequestId", "features", "parentIdeaId", "summary", "technologies" ]
+      },
+      "IdeaDetailsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "problemStatement" : {
+            "type" : "string"
+          },
+          "targetAudience" : {
+            "type" : "string"
+          },
+          "realWorldUseCase" : {
+            "type" : "string"
+          },
+          "architectureOverview" : {
+            "type" : "string"
+          },
+          "databaseRecommendations" : {
+            "type" : "string"
+          },
+          "integrations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IntegrationResponse"
+            }
+          },
+          "alternatives" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AlternativeResponse"
+            }
+          },
+          "difficultyRationale" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "learningOutcomes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "challenges" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "futureImprovements" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "alternatives", "architectureOverview", "challenges", "databaseRecommendations", "difficultyRationale", "futureImprovements", "integrations", "learningOutcomes", "problemStatement", "realWorldUseCase", "targetAudience" ]
+      },
+      "IdeaFeatureResponse" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "mvp" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "description", "mvp", "title" ]
+      },
+      "IdeaTechnologyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "technology" : {
+            "$ref" : "#/components/schemas/TechnologyResponse"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "LANGUAGE", "BACKEND", "FRONTEND", "DATABASE", "INFRASTRUCTURE", "AI", "TESTING", "OTHER" ]
+          },
+          "reason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason", "role", "technology" ]
+      },
+      "IntegrationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "purpose" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "purpose" ]
+      },
+      "RoadmapVersionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "versionNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "current" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "RUNNING", "SUCCEEDED", "FAILED" ]
+          },
+          "timeframe" : {
+            "type" : "string",
+            "enum" : [ "WEEKEND", "ONE_TO_TWO_WEEKS", "ONE_MONTH", "TWO_TO_THREE_MONTHS", "LONG_TERM" ]
+          },
+          "hoursPerWeek" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "refinement" : {
+            "type" : [ "string", "null" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "completedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "completedAt", "createdAt", "current", "hoursPerWeek", "id", "refinement", "status", "timeframe", "versionNo" ]
+      },
+      "ExplorationSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "COMPARISON", "ARCHITECTURE_CHALLENGE", "STACK_EXPERIMENT" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "RUNNING", "SUCCEEDED", "FAILED" ]
+          },
+          "ideas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IdeaRefResponse"
+            }
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "completedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "completedAt", "createdAt", "id", "ideas", "kind", "status" ]
+      },
+      "CriterionResponse" : {
+        "type" : "object",
+        "description" : "One rubric line: what the score means at both ends. Scores are estimates.",
+        "properties" : {
+          "value" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "question" : {
+            "type" : "string"
+          },
+          "scoreOne" : {
+            "type" : "string"
+          },
+          "scoreFive" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "label", "question", "scoreFive", "scoreOne", "value" ]
+      },
+      "ExploreOptionsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "compareCriteria" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CriterionResponse"
+            }
+          },
+          "stackCriteria" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CriterionResponse"
+            }
+          },
+          "architectureLevels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "componentTypes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "complexities" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "kinds" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          }
+        },
+        "required" : [ "architectureLevels", "compareCriteria", "complexities", "componentTypes", "kinds", "stackCriteria" ]
+      },
+      "DiscoveryHistoryItemResponse" : {
+        "type" : "object",
+        "description" : "A past search or generation, as listed in the history.",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "SEARCH", "GENERATE", "SURPRISE", "VARIANT" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "RUNNING", "SUCCEEDED", "FAILED" ]
+          },
+          "parentId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "parentIdeaId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "parentIdeaTitle" : {
+            "type" : [ "string", "null" ],
+            "description" : "Title of the varied idea (VARIANT), if it still exists."
+          },
+          "query" : {
+            "type" : [ "string", "null" ]
+          },
+          "refinement" : {
+            "type" : [ "string", "null" ]
+          },
+          "ideaCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ideaTitles" : {
+            "type" : "array",
+            "description" : "Titles of the resulting ideas, best first (at most five).",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "completedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "completedAt", "createdAt", "id", "ideaCount", "ideaTitles", "mode", "parentId", "parentIdeaId", "parentIdeaTitle", "query", "refinement", "status" ]
+      },
+      "PageResponseDiscoveryHistoryItemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DiscoveryHistoryItemResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "DiscoveryOptionsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "difficulties" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "durations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "projectTypes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "complexities" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "technologyPreferences" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "teamSizes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "orientations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "mustInclude" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          },
+          "exampleQueries" : {
+            "type" : "array",
+            "description" : "Clickable example searches.",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "complexities", "difficulties", "durations", "exampleQueries", "mustInclude", "orientations", "projectTypes", "teamSizes", "technologyPreferences" ]
+      },
+      "CsrfToken" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string"
+          },
+          "parameterName" : {
+            "type" : "string"
+          },
+          "headerName" : {
+            "type" : "string"
+          }
+        }
+      },
+      "DeleteAccountRequest" : {
+        "type" : "object",
+        "properties" : {
+          "password" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "password" ]
+      }
+    }
+  }
+}
