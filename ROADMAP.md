@@ -217,14 +217,18 @@ Tests
 ## Milestone 8: Quality and deployment  `L`
 **Goal:** production readiness.
 
-- [ ] Test hardening: coverage report (JaCoCo; target ≥ 80% for service and validation packages), Playwright smoke suite (auth → discover → save → roadmap) running against Compose in CI using WireMock'd AI
-- [ ] Security review: OWASP ASVS L1 checklist, dependency scanning (Dependabot + OWASP Dependency-Check), `pnpm audit`, CSP tuning, rate-limit review, ownership test audit, secret scanning
-- [ ] Performance: N+1 query audit (Hibernate statistics in tests), indexes checked with `EXPLAIN`, frontend route code-splitting, bundle-size budget
-- [ ] Observability: Actuator health/readiness, Micrometer metrics (AI latency, tokens, failures by code), optional Prometheus endpoint
+- [x] Coverage: JaCoCo merges unit and integration coverage; `verify` fails below 80% lines for service (`*.application`) and AI/validation packages or 85% overall (currently 93–100% per service package). CI publishes the report and a per-package summary.
+- [ ] Playwright smoke suite (auth → discover → save → roadmap) against Compose in CI with WireMock'd AI
+- [x] Security review: [ASVS L1 checklist](docs/security/asvs-l1-checklist.md) with an ownership audit of every endpoint, Dependabot (Maven, npm, Actions, Docker), `npm audit` in CI, CSP and header tuning, rate-limit review, security-event logging. OWASP Dependency-Check and GitHub secret scanning are owner actions listed in the checklist.
+- [x] Performance: N+1 audit (`QueryCountIT`, Hibernate statistics), route code-splitting (entry chunk 1,016 kB → 538 kB), gzip bundle budget in CI
+- [ ] Performance: indexes checked with `EXPLAIN` on production-sized data
+- [x] Observability: Actuator liveness/readiness, Micrometer AI metrics (latency, tokens, estimated cost by operation, model and outcome), opt-in Prometheus endpoint
 - [ ] Email: verification and password reset through a pluggable mail sender (SMTP config)
-- [ ] CI/CD: build and push images to GHCR on tag, versioned releases, Flyway migrations at startup (prod) with a documented rollback approach
-- [ ] `docker-compose.prod.yml`, `application-prod.yml`, a reference deployment guide (TLS via a reverse proxy, backups for Postgres, env var reference)
-- [ ] Housekeeping job: purge unsaved ideas past the retention period (if approved), expired sessions, and custom (non-curated) technologies no longer referenced by any profile or idea
+- [x] CI/CD: CI on every branch; release workflow pushes images to GHCR and creates a GitHub release on `v*` tags; Flyway runs at startup with a documented backup-and-restore rollback
+- [x] `docker-compose.prod.yml`, `application-prod.yml`, [deployment guide](docs/deployment.md) (TLS via Caddy or nginx, Postgres backups and restore, upgrades, operations)
+- [x] Housekeeping job: unused custom technologies daily; unsaved ideas after `UNSAVED_IDEA_RETENTION` (off by default until the retention question in PLAN §10 is decided); expired sessions by Spring Session's own cleanup
+
+**Status: in progress.** Remaining: email flows, Playwright smoke suite, `EXPLAIN` review, and the owner actions in the security checklist.
 
 **Exit:** tagged release `v1.0.0` deployable from the docs alone. Security checklist signed off.
 

@@ -66,6 +66,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/logout").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
+                        // Only reachable when ACTUATOR_EXPOSURE includes prometheus; never proxied by nginx.
+                        .requestMatchers(HttpMethod.GET, "/actuator/prometheus").permitAll()
                         .requestMatchers("/api/docs", "/api/docs/**", "/api/swagger-ui.html", "/api/swagger-ui/**")
                         .permitAll()
                         .requestMatchers("/error").permitAll()

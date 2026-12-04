@@ -12,6 +12,11 @@ export default defineConfig({
   resolve: {
     alias: { '@': path.resolve(import.meta.dirname, 'src') },
   },
+  build: {
+    // The real gate is the gzip budget in scripts/check-bundle-size.mjs (npm run size, run in CI).
+    // The raw-size warning only fires for the framework entry chunk, which that budget covers.
+    chunkSizeWarningLimit: 600,
+  },
   server: {
     port: 5173,
     proxy: {

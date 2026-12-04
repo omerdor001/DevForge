@@ -2,6 +2,8 @@ package com.devforge.common.ratelimit;
 
 import java.time.Duration;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.devforge.common.web.RateLimitedException;
@@ -17,6 +19,8 @@ import io.github.bucket4j.ConsumptionProbe;
  */
 @Component
 public class RateLimiter {
+
+    private static final Logger log = LoggerFactory.getLogger(RateLimiter.class);
 
     private final Cache<String, Bucket> buckets = Caffeine.newBuilder()
             .expireAfterAccess(Duration.ofHours(2))
@@ -39,6 +43,8 @@ public class RateLimiter {
                 .build());
         ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);
         if (!probe.isConsumed()) {
+            // The scope says which limit was hit; the key (IP, email or user id) is not logged.
+            log.warn("Rate limit exceeded: scope={}", scope);
             throw new RateLimitedException(Duration.ofNanos(probe.getNanosToWaitForRefill()));
         }
     }

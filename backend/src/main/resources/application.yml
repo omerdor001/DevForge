@@ -54,7 +54,9 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        # Add "prometheus" to scrape metrics. /actuator is not routed through nginx; only expose it
+        # on a network your monitoring can reach (see docs/deployment.md).
+        include: ${ACTUATOR_EXPOSURE:health,info}
   endpoint:
     health:
       probes:
@@ -65,6 +67,11 @@ logging:
     level: "%5p [%X{requestId:-}]"
 
 devforge:
+  housekeeping:
+    enabled: ${HOUSEKEEPING_ENABLED:true}
+    # How long ideas nobody saved are kept (e.g. 30d). 0 keeps them forever (default).
+    unsaved-idea-retention: ${UNSAVED_IDEA_RETENTION:0s}
+    cron: ${HOUSEKEEPING_CRON:0 30 3 * * *}
   security:
     # Comma-separated. Empty = same-origin only (recommended; the SPA is served behind the same host).
     allowed-origins: ${ALLOWED_ORIGINS:}

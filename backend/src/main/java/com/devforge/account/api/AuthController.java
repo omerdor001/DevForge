@@ -1,5 +1,7 @@
 package com.devforge.account.api;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -37,6 +39,8 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/v1/auth")
 @Tag(name = "Auth")
 public class AuthController {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
     private final AccountService accountService;
     private final AuthenticationManager authenticationManager;
@@ -87,6 +91,8 @@ public class AuthController {
             authentication = authenticationManager.authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(email, body.password()));
         } catch (AuthenticationException e) {
+            // Security event without personal data: the request id (MDC) links it to the access log.
+            log.warn("Login failed: reason={}", e.getClass().getSimpleName());
             // Same response for unknown email, wrong password and disabled account.
             throw new ApiException(ErrorCode.BAD_CREDENTIALS, "Invalid email or password.");
         }

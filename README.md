@@ -59,6 +59,8 @@ docker/      Dockerfiles and nginx config (SPA + /api reverse proxy)
 docs/        openapi.json (exported by the backend tests; source of the frontend API types)
 PLAN.md      Architecture and design decisions
 ROADMAP.md   Milestones, checklists and exit criteria
+docs/deployment.md                    Production deployment, TLS, backups, upgrades
+docs/security/asvs-l1-checklist.md    Security controls with evidence and owner actions
 ```
 
 ## Running locally
@@ -109,10 +111,19 @@ All data lives in PostgreSQL (the `postgres-data` volume), so it survives restar
 ## Tests
 
 ```bash
-cd backend && ./mvnw verify   # unit tests + integration tests (*IT, need Docker for Testcontainers)
+cd backend && ./mvnw verify   # unit + integration tests (*IT, need Docker) and coverage report
 cd frontend && npm test       # component and API-client tests (MSW)
 cd frontend && npm run typecheck && npm run lint
+cd frontend && npm run build && npm run size   # production build and gzip bundle budget
 ```
+
+- **Coverage:** `./mvnw verify` merges unit and integration test coverage into
+  `backend/target/site/jacoco/index.html`. CI publishes it as an artifact and a per-package summary.
+- **N+1 guard:** `QueryCountIT` checks that list endpoints run the same number of SQL statements for
+  2 items as for 8.
+- **Bundle budget:** `npm run size` fails when the entry chunk exceeds 180 kB gzip, any lazy chunk
+  100 kB, or all JavaScript 400 kB. Pages are code-split per route.
+- **Dependencies:** Dependabot opens weekly update PRs; CI runs `npm audit` for production dependencies.
 
 `./mvnw verify` also re-exports `docs/openapi.json`. After changing the API, regenerate the
 frontend types and commit both files. CI fails if either one is stale.
@@ -146,6 +157,9 @@ Swagger (unless `OPENAPI_ENABLED=true`) and logs in structured JSON (ECS).
 | `AI_ROADMAP_PER_HOUR` | `10` | Roadmap generations per user per hour |
 | `AI_EXPLORE_PER_HOUR` | `10` | Comparisons, architecture challenges and stack experiments per user per hour |
 | `AI_MENTOR_PER_HOUR` | `60` | Mentor questions per user per hour |
+| `UNSAVED_IDEA_RETENTION` | `0s` (keep) | Delete ideas nobody saved after this long, e.g. `30d`. Ideas with a roadmap or mentor conversation are never deleted. |
+| `HOUSEKEEPING_ENABLED` / `HOUSEKEEPING_CRON` | `true` / `0 30 3 * * *` | Daily clean-up of old unsaved ideas (if a retention is set) and unused custom technologies |
+| `ACTUATOR_EXPOSURE` | `health,info` | Actuator endpoints to expose; add `prometheus` for metrics (never route `/actuator` publicly) |
 
 ## API (v1)
 

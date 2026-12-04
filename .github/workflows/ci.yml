@@ -1,8 +1,9 @@
 name: CI
 
 on:
+  # Every branch is checked on push, so work is verified before a pull request exists.
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
 
 permissions:
@@ -35,6 +36,26 @@ jobs:
             echo "::error::docs/openapi.json is stale. Run the backend tests locally and commit the result."
             exit 1
           }
+      - name: Coverage summary
+        if: always()
+        working-directory: .
+        run: |
+          if [ -f backend/target/site/jacoco/jacoco.csv ]; then
+            {
+              echo '### Backend line coverage'
+              echo '| Package | Covered | Lines | % |'
+              echo '|---|---:|---:|---:|'
+              awk -F, 'NR > 1 { missed[$2] += $8; covered[$2] += $9 }
+                END { for (p in covered) { t = missed[p] + covered[p];
+                  if (t > 0) printf "| %s | %d | %d | %.0f |\n", p, covered[p], t, 100 * covered[p] / t } }' \
+                backend/target/site/jacoco/jacoco.csv | sort
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-coverage
+          path: backend/target/site/jacoco
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -57,6 +78,8 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --no-audit --no-fund
+      - name: No known high-severity vulnerabilities in production dependencies
+        run: npm audit --omit=dev --audit-level=high
       - name: Generated API types match docs/openapi.json
         run: |
           npm run gen:api
@@ -69,6 +92,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Bundle-size budget
+        run: npm run size
 
   docker:
     name: Docker images build
