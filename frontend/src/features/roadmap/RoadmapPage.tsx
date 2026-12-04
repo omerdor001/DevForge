@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeftIcon, LoaderCircleIcon, MapIcon, RefreshCwIcon } from 'lucide-react'
+import { ArrowLeftIcon, BotIcon, LoaderCircleIcon, MapIcon, RefreshCwIcon } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
@@ -183,9 +183,16 @@ function RoadmapBoard({
             </p>
             {roadmap.summary && <p className="max-w-3xl text-sm">{roadmap.summary}</p>}
           </div>
-          <Button variant="outline" onClick={onRegenerate}>
-            <RefreshCwIcon /> Regenerate or refine
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline">
+              <Link to={`/ideas/${roadmap.ideaId}/mentor`}>
+                <BotIcon /> Ask the mentor
+              </Link>
+            </Button>
+            <Button variant="outline" onClick={onRegenerate}>
+              <RefreshCwIcon /> Regenerate or refine
+            </Button>
+          </div>
         </div>
         <div className="grid gap-2">
           <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">

@@ -16,3 +16,4 @@ devforge:
       daily-token-budget: 0
       roadmap-per-hour: 1000
       explore-per-hour: 1000
+      mentor-per-hour: 1000

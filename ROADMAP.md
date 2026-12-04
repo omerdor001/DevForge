@@ -200,13 +200,15 @@ Tests
 ## Milestone 7: AI Project Mentor  `L`
 **Goal:** a project-aware mentor that guides rather than dumping code.
 
-- [ ] `V7__mentor.sql`: `mentor_conversations`, `mentor_messages`  `S`
-- [ ] Prompt `mentor.chat/v1`: explain, review decisions, break down tasks, suggest tests and edge cases, help debug from the context the user gives, respect the stack and roadmap, avoid scope creep, prefer guidance over large code blocks  `M`
-- [ ] `MentorContextBuilder`: idea + stack + roadmap progress + rolling summary + last N turns within a token budget. Summarisation on the FAST tier.  `M`
-- [ ] Endpoints: conversations CRUD, cursor-paginated messages, send message (rate-limited, 8k character limit)  `M`
-- [ ] Mentor panel on the idea and roadmap pages: conversation list, message list with sanitised Markdown and code blocks, composer, quick actions ("Break down this task", "Suggest tests for…" launched from a task)  `L`
-- [ ] *Stretch:* SSE streaming of responses
-- [ ] Tests: context builder truncation, summary folding, ownership, rate limit, Markdown sanitisation (XSS payloads rendered inert)
+- [x] `V7__mentor.sql`: `mentor_conversations`, `mentor_messages`  `S`
+- [x] Prompt `mentor.chat/v1` (`mentor/v1.system`, `v1.context`, `v1.summarize`): explain, review decisions, break down tasks, suggest tests and edge cases, help debug from the context the user gives, respect the stack and roadmap, avoid scope creep, prefer guidance over large code blocks  `M`
+- [x] `MentorContextBuilder`: idea + stack + roadmap progress + rolling summary + last N turns within a token budget. Summarisation on the FAST tier.  `M`
+- [x] Endpoints: conversations CRUD, cursor-paginated messages, send message (rate-limited, 8k character limit)  `M`
+- [x] Mentor page (`/ideas/:id/mentor`), linked from the idea and roadmap pages: conversation list, message list with sanitised Markdown and code blocks, composer, quick actions ("Break it down", "Suggest tests" launched from a task)  `L`
+- [ ] *Stretch:* SSE streaming of responses (not done; answers are synchronous)
+- [x] Tests: context builder truncation, summary folding, ownership, rate limit, Markdown sanitisation (XSS payloads rendered inert)
+
+**Status: ✅ done (2026-12-04)**, without the SSE stretch goal. See README "Decisions made during Milestone 7".
 
 **Exit:** a user holds a multi-turn conversation tied to a project, and the answers reflect the project's roadmap state.
 

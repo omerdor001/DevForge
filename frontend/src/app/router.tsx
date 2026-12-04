@@ -8,6 +8,7 @@ import { DiscoverPage } from '@/features/discover/DiscoverPage'
 import { IdeaDetailPage } from '@/features/ideas/IdeaDetailPage'
 import { ExplorationPage } from '@/features/explore/ExplorationPage'
 import { MyProjectsPage, SavedIdeasPage } from '@/features/library/pages'
+import { MentorPage } from '@/features/mentor/MentorPage'
 import { RoadmapPage } from '@/features/roadmap/RoadmapPage'
 import { OnboardingPage } from '@/features/onboarding/OnboardingPage'
 import { ProfilePage } from '@/features/profile/ProfilePage'
@@ -43,6 +44,7 @@ export const routes: RouteObject[] = [
                   { path: '/discover', element: <DiscoverPage /> },
                   { path: '/ideas/:ideaId', element: <IdeaDetailPage /> },
                   { path: '/ideas/:ideaId/roadmap', element: <RoadmapPage /> },
+                  { path: '/ideas/:ideaId/mentor', element: <MentorPage /> },
                   { path: '/explorations/:explorationId', element: <ExplorationPage /> },
                   { path: '/projects', element: <MyProjectsPage /> },
                   { path: '/saved', element: <SavedIdeasPage /> },

@@ -334,6 +334,88 @@
         }
       }
     },
+    "/api/v1/mentor/conversations/{conversationId}/messages" : {
+      "get" : {
+        "tags" : [ "Mentor" ],
+        "summary" : "Messages, newest page first (cursor: before = a message seq)",
+        "operationId" : "messages",
+        "parameters" : [ {
+          "name" : "conversationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "before",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 30
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MessagePageResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Mentor" ],
+        "summary" : "Ask the mentor",
+        "description" : "Synchronous: returns the stored question and answer. Rate limited; content at most 8000 characters. 409 CONFLICT_VERSION if another message was sent to the conversation meanwhile.",
+        "operationId" : "send",
+        "parameters" : [ {
+          "name" : "conversationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SendMessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExchangeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ideas/{id}/variants" : {
       "post" : {
         "tags" : [ "Ideas" ],
@@ -470,6 +552,72 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/RoadmapResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ideas/{ideaId}/mentor/conversations" : {
+      "get" : {
+        "tags" : [ "Mentor" ],
+        "summary" : "Mentor conversations about the idea, most recently active first",
+        "operationId" : "list",
+        "parameters" : [ {
+          "name" : "ideaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ConversationResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Mentor" ],
+        "summary" : "Start a mentor conversation about the idea",
+        "operationId" : "create",
+        "parameters" : [ {
+          "name" : "ideaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateConversationRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConversationResponse"
                 }
               }
             }
@@ -865,7 +1013,7 @@
         "tags" : [ "Library" ],
         "summary" : "Search and filter the library",
         "description" : "All filters are optional and combine with AND. `status` may be repeated.",
-        "operationId" : "list",
+        "operationId" : "list_1",
         "parameters" : [ {
           "name" : "status",
           "in" : "query",
@@ -1035,6 +1183,53 @@
         }
       }
     },
+    "/api/v1/mentor/conversations/{conversationId}" : {
+      "get" : {
+        "tags" : [ "Mentor" ],
+        "summary" : "A mentor conversation",
+        "operationId" : "get_4",
+        "parameters" : [ {
+          "name" : "conversationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConversationResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Mentor" ],
+        "summary" : "Delete a conversation and its messages",
+        "operationId" : "delete",
+        "parameters" : [ {
+          "name" : "conversationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/me" : {
       "get" : {
         "tags" : [ "Account" ],
@@ -1057,7 +1252,7 @@
         "tags" : [ "Account" ],
         "summary" : "Permanently delete the account and all its data",
         "description" : "Requires the password. Ends every session of this account.",
-        "operationId" : "delete",
+        "operationId" : "delete_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1080,7 +1275,7 @@
         "tags" : [ "Ideas" ],
         "summary" : "The user's generated ideas, newest first",
         "description" : "`recent=true` is the only supported listing today and may be omitted.",
-        "operationId" : "list_1",
+        "operationId" : "list_2",
         "parameters" : [ {
           "name" : "recent",
           "in" : "query",
@@ -1127,7 +1322,7 @@
         "tags" : [ "Ideas" ],
         "summary" : "A project idea with all details",
         "description" : "404 if it does not exist or belongs to another user.",
-        "operationId" : "get_4",
+        "operationId" : "get_5",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -1154,7 +1349,7 @@
         "tags" : [ "Ideas" ],
         "summary" : "Delete an idea",
         "description" : "Also removes it from the library. Variants of it are kept.",
-        "operationId" : "delete_1",
+        "operationId" : "delete_2",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -1262,7 +1457,7 @@
       "get" : {
         "tags" : [ "Explore" ],
         "summary" : "An exploration with its result",
-        "operationId" : "get_5",
+        "operationId" : "get_6",
         "parameters" : [ {
           "name" : "explorationId",
           "in" : "path",
@@ -1289,7 +1484,7 @@
         "tags" : [ "Explore" ],
         "summary" : "Delete an exploration",
         "description" : "409 JOB_RUNNING while it is running.",
-        "operationId" : "delete_2",
+        "operationId" : "delete_3",
         "parameters" : [ {
           "name" : "explorationId",
           "in" : "path",
@@ -1356,7 +1551,7 @@
       "get" : {
         "tags" : [ "Discovery" ],
         "summary" : "Status, interpretation, assumptions and ranked ideas of a request",
-        "operationId" : "get_6",
+        "operationId" : "get_7",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -1383,7 +1578,7 @@
         "tags" : [ "Discovery" ],
         "summary" : "Delete a history entry",
         "description" : "Its ideas are deleted too, except saved ones. 409 JOB_RUNNING while the request is still running.",
-        "operationId" : "delete_3",
+        "operationId" : "delete_4",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -2036,6 +2231,100 @@
           }
         },
         "required" : [ "phaseId", "title" ]
+      },
+      "SendMessageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "string",
+            "maxLength" : 8000,
+            "minLength" : 0
+          },
+          "taskId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "A task of the idea's current roadmap the question is about."
+          }
+        },
+        "required" : [ "content" ]
+      },
+      "ConversationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ideaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          },
+          "messageCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "createdAt", "id", "ideaId", "messageCount", "title", "updatedAt" ]
+      },
+      "ExchangeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "question" : {
+            "$ref" : "#/components/schemas/MessageResponse"
+          },
+          "answer" : {
+            "$ref" : "#/components/schemas/MessageResponse"
+          },
+          "conversation" : {
+            "$ref" : "#/components/schemas/ConversationResponse"
+          }
+        },
+        "required" : [ "answer", "conversation", "question" ]
+      },
+      "MessageResponse" : {
+        "type" : "object",
+        "description" : "Assistant content is Markdown; render it without raw HTML.",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "seq" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "USER", "ASSISTANT" ]
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "truncated" : {
+            "type" : "boolean",
+            "description" : "The answer hit the length limit and is incomplete."
+          },
+          "taskId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "content", "createdAt", "id", "role", "seq", "taskId", "truncated" ]
       },
       "VariantRequest" : {
         "type" : "object",
@@ -2810,6 +3099,17 @@
           }
         }
       },
+      "CreateConversationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "type" : [ "string", "null" ],
+            "description" : "Optional; set from the first question otherwise.",
+            "maxLength" : 120,
+            "minLength" : 0
+          }
+        }
+      },
       "CompareRequest" : {
         "type" : "object",
         "properties" : {
@@ -3138,6 +3438,22 @@
           }
         },
         "required" : [ "durations", "experienceLevels", "interests", "learningObjectives", "orientations", "suggestedTechnologies", "technologyCategories", "technologyRelations" ]
+      },
+      "MessagePageResponse" : {
+        "type" : "object",
+        "description" : "Oldest first. When hasMore, request ?before=<seq of the first item> for older messages.",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MessageResponse"
+            }
+          },
+          "hasMore" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "hasMore", "items" ]
       },
       "PageResponseIdeaSummaryResponse" : {
         "type" : "object",

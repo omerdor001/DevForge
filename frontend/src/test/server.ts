@@ -59,6 +59,8 @@ export const handlers = [
   // No explorations yet.
   http.get('/api/v1/explore/options', () => HttpResponse.json(exploreOptions)),
   http.get('/api/v1/ideas/:ideaId/explorations', () => HttpResponse.json([])),
+  // No mentor conversations yet.
+  http.get('/api/v1/ideas/:ideaId/mentor/conversations', () => HttpResponse.json([])),
 ]
 
 export const server = setupServer(...handlers)

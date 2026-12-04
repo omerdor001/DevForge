@@ -87,6 +87,7 @@ devforge:
       daily-token-budget: ${AI_DAILY_TOKEN_BUDGET:300000}
       roadmap-per-hour: ${AI_ROADMAP_PER_HOUR:10}
       explore-per-hour: ${AI_EXPLORE_PER_HOUR:10}
+      mentor-per-hour: ${AI_MENTOR_PER_HOUR:60}
     # USD per 1M tokens, for cost estimates in ai_usage. Update when provider pricing changes.
     prices:
       "[gpt-5-mini]":
@@ -99,3 +100,4 @@ devforge:
       discovery: 1
       roadmap: 1
       explore: 1
+      mentor: 1

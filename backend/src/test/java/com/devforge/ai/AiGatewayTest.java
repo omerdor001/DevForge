@@ -92,7 +92,7 @@ class AiGatewayTest {
     private final UsageService usage = mock(UsageService.class);
     private final AiGateway gateway = new AiGateway(List.of(provider),
             new AiProperties("stub", null, new AiProperties.Retry(2, Duration.ofMillis(1), Duration.ofMillis(5)),
-                    new AiProperties.Limits(10, 2, 0, 10, 10), Map.of()),
+                    new AiProperties.Limits(10, 2, 0, 10, 10, 60), Map.of()),
             usage, Validation.buildDefaultValidatorFactory().getValidator(), JsonMapper.builder().build());
 
     private StructuredCall<Answer> call(StructuredCall.OutputValidator<Answer> validator) {

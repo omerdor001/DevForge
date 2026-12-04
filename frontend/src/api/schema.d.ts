@@ -155,6 +155,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mentor/conversations/{conversationId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Messages, newest page first (cursor: before = a message seq) */
+        get: operations["messages"];
+        put?: never;
+        /**
+         * Ask the mentor
+         * @description Synchronous: returns the stored question and answer. Rate limited; content at most 8000 characters. 409 CONFLICT_VERSION if another message was sent to the conversation meanwhile.
+         */
+        post: operations["send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ideas/{id}/variants": {
         parameters: {
             query?: never;
@@ -210,6 +231,24 @@ export interface paths {
          * @description Returns 202 with a PENDING roadmap version; poll GET /roadmaps/{id}. It becomes current when it succeeds. 409 JOB_RUNNING while another version of this idea is generating.
          */
         post: operations["generate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ideas/{ideaId}/mentor/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mentor conversations about the idea, most recently active first */
+        get: operations["list"];
+        put?: never;
+        /** Start a mentor conversation about the idea */
+        post: operations["create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -433,7 +472,7 @@ export interface paths {
          * Search and filter the library
          * @description All filters are optional and combine with AND. `status` may be repeated.
          */
-        get: operations["list"];
+        get: operations["list_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -510,6 +549,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mentor/conversations/{conversationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A mentor conversation */
+        get: operations["get_4"];
+        put?: never;
+        post?: never;
+        /** Delete a conversation and its messages */
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -525,7 +582,7 @@ export interface paths {
          * Permanently delete the account and all its data
          * @description Requires the password. Ends every session of this account.
          */
-        delete: operations["delete"];
+        delete: operations["delete_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -542,7 +599,7 @@ export interface paths {
          * The user's generated ideas, newest first
          * @description `recent=true` is the only supported listing today and may be omitted.
          */
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -562,14 +619,14 @@ export interface paths {
          * A project idea with all details
          * @description 404 if it does not exist or belongs to another user.
          */
-        get: operations["get_4"];
+        get: operations["get_5"];
         put?: never;
         post?: never;
         /**
          * Delete an idea
          * @description Also removes it from the library. Variants of it are kept.
          */
-        delete: operations["delete_1"];
+        delete: operations["delete_2"];
         options?: never;
         head?: never;
         patch?: never;
@@ -637,14 +694,14 @@ export interface paths {
             cookie?: never;
         };
         /** An exploration with its result */
-        get: operations["get_5"];
+        get: operations["get_6"];
         put?: never;
         post?: never;
         /**
          * Delete an exploration
          * @description 409 JOB_RUNNING while it is running.
          */
-        delete: operations["delete_2"];
+        delete: operations["delete_3"];
         options?: never;
         head?: never;
         patch?: never;
@@ -675,14 +732,14 @@ export interface paths {
             cookie?: never;
         };
         /** Status, interpretation, assumptions and ranked ideas of a request */
-        get: operations["get_6"];
+        get: operations["get_7"];
         put?: never;
         post?: never;
         /**
          * Delete a history entry
          * @description Its ideas are deleted too, except saved ones. 409 JOB_RUNNING while the request is still running.
          */
-        delete: operations["delete_3"];
+        delete: operations["delete_4"];
         options?: never;
         head?: never;
         patch?: never;
@@ -955,6 +1012,48 @@ export interface components {
             scope?: "MVP" | "OPTIONAL" | null;
             acceptanceCriteria?: string[] | null;
         };
+        SendMessageRequest: {
+            content: string;
+            /**
+             * Format: uuid
+             * @description A task of the idea's current roadmap the question is about.
+             */
+            taskId?: string | null;
+        };
+        ConversationResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ideaId: string;
+            title: string | null;
+            /** Format: int32 */
+            messageCount: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ExchangeResponse: {
+            question: components["schemas"]["MessageResponse"];
+            answer: components["schemas"]["MessageResponse"];
+            conversation: components["schemas"]["ConversationResponse"];
+        };
+        /** @description Assistant content is Markdown; render it without raw HTML. */
+        MessageResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            seq: number;
+            /** @enum {string} */
+            role: "USER" | "ASSISTANT";
+            content: string;
+            /** @description The answer hit the length limit and is incomplete. */
+            truncated: boolean;
+            /** Format: uuid */
+            taskId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
         VariantRequest: {
             /** @description Optional direction, e.g. "Make it a CLI". */
             instruction?: string | null;
@@ -1190,6 +1289,10 @@ export interface components {
             /** @description How to change the current roadmap. */
             refinement?: string | null;
         };
+        CreateConversationRequest: {
+            /** @description Optional; set from the first question otherwise. */
+            title?: string | null;
+        };
         CompareRequest: {
             /** @description Two or three of your ideas. */
             ideaIds: string[];
@@ -1288,6 +1391,11 @@ export interface components {
             technologyRelations: components["schemas"]["OptionResponse"][];
             /** @description The curated catalog, ordered by category then name. */
             suggestedTechnologies: components["schemas"]["TechnologyResponse"][];
+        };
+        /** @description Oldest first. When hasMore, request ?before=<seq of the first item> for older messages. */
+        MessagePageResponse: {
+            items: components["schemas"]["MessageResponse"][];
+            hasMore: boolean;
         };
         PageResponseIdeaSummaryResponse: {
             items: components["schemas"]["IdeaSummaryResponse"][];
@@ -1721,6 +1829,57 @@ export interface operations {
             };
         };
     };
+    messages: {
+        parameters: {
+            query?: {
+                before?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                conversationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessagePageResponse"];
+                };
+            };
+        };
+    };
+    send: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeResponse"];
+                };
+            };
+        };
+    };
     variants: {
         parameters: {
             query?: never;
@@ -1817,6 +1976,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoadmapResponse"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ideaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationResponse"][];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ideaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateConversationRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationResponse"];
                 };
             };
         };
@@ -2104,7 +2311,7 @@ export interface operations {
             };
         };
     };
-    list: {
+    list_1: {
         parameters: {
             query?: {
                 status?: ("IDEA" | "PLANNED" | "IN_PROGRESS" | "COMPLETED" | "ARCHIVED")[];
@@ -2217,6 +2424,48 @@ export interface operations {
             };
         };
     };
+    get_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationResponse"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -2237,7 +2486,7 @@ export interface operations {
             };
         };
     };
-    delete: {
+    delete_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -2259,7 +2508,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query?: {
                 recent?: boolean;
@@ -2283,7 +2532,7 @@ export interface operations {
             };
         };
     };
-    get_4: {
+    get_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -2305,7 +2554,7 @@ export interface operations {
             };
         };
     };
-    delete_1: {
+    delete_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -2391,7 +2640,7 @@ export interface operations {
             };
         };
     };
-    get_5: {
+    get_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -2413,7 +2662,7 @@ export interface operations {
             };
         };
     };
-    delete_2: {
+    delete_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -2457,7 +2706,7 @@ export interface operations {
             };
         };
     };
-    get_6: {
+    get_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -2479,7 +2728,7 @@ export interface operations {
             };
         };
     };
-    delete_3: {
+    delete_4: {
         parameters: {
             query?: never;
             header?: never;

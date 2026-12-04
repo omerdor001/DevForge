@@ -4,7 +4,7 @@ AI-powered platform that helps developers discover, evaluate, plan and build mea
 projects. See [PLAN.md](PLAN.md) for the architecture and [ROADMAP.md](ROADMAP.md) for delivery
 milestones.
 
-> **Status: Milestone 6 (Comparison and learning) complete. The MVP feature set has been in place since Milestone 5.**
+> **Status: Milestone 7 (AI project mentor) complete. The MVP feature set has been in place since Milestone 5.**
 > - **Milestone 1:** accounts, sessions and settings.
 > - **Milestone 2:** onboarding and the developer profile.
 > - **Milestone 3:** the **Discover** page.
@@ -32,7 +32,14 @@ milestones.
 >   - **Tech Stack Experimenter:** compare 2–3 stacks you choose (or let it suggest three) on seven criteria, with your skills taken into account, and "Adopt this stack" to generate a variant of the idea built with it.
 >   - **History:** every exploration is saved and listed on the idea page, and can be reopened or deleted.
 >
-> The AI mentor (Milestone 7) comes next.
+> - **Milestone 7:** the AI project mentor.
+>   - **Conversations per project:** start as many as you like from the idea or roadmap page; each keeps its history.
+>   - **Project-aware answers:** the mentor sees the idea, the chosen stack, the current roadmap with progress and the current phase, and your profile. It explains, reviews and breaks work down rather than writing the project for you.
+>   - **Quick actions from a task:** "Break it down" and "Suggest tests" in the task editor open the mentor focused on that task.
+>   - **Long conversations:** older turns are summarised automatically so the mentor keeps the thread without unbounded context.
+>   - **Safe rendering:** answers are Markdown with code blocks; raw HTML, images and script links are never rendered.
+>
+> Quality and deployment (Milestone 8) comes next.
 
 ## Stack
 
@@ -138,6 +145,7 @@ Swagger (unless `OPENAPI_ENABLED=true`) and logs in structured JSON (ECS).
 | `AI_DAILY_TOKEN_BUDGET` | `300000` | Tokens per user per UTC day (0 disables the budget) |
 | `AI_ROADMAP_PER_HOUR` | `10` | Roadmap generations per user per hour |
 | `AI_EXPLORE_PER_HOUR` | `10` | Comparisons, architecture challenges and stack experiments per user per hour |
+| `AI_MENTOR_PER_HOUR` | `60` | Mentor questions per user per hour |
 
 ## API (v1)
 
@@ -194,6 +202,11 @@ validation errors add `errors: [{field, message}]`. State-changing requests must
 | GET | `/ideas/{id}/explorations?kind=` | Explorations involving the idea, newest first |
 | POST | `/explorations/{id}/stacks/{key}/adopt` | 202 with a `VARIANT` discovery request built with that stack |
 | GET | `/explore/options` | Scoring rubrics (what 1 and 5 mean for each criterion) and labels |
+| POST | `/ideas/{id}/mentor/conversations` | `{title?}`, 201 |
+| GET | `/ideas/{id}/mentor/conversations` | Conversations about the idea, most recently active first |
+| GET / DELETE | `/mentor/conversations/{cid}` | One conversation / delete it (204) |
+| GET | `/mentor/conversations/{cid}/messages?before=&size=` | Newest page first, each page oldest first; `before` is a message `seq` |
+| POST | `/mentor/conversations/{cid}/messages` | `{content, taskId?}` (at most 8000 characters). Synchronous; returns the stored question and answer. Rate limited. |
 | PUT | `/roadmaps/{id}/phases/{phaseId}/order` | `{taskIds}`: the phase's full new order; ids from other phases move those tasks; returns the roadmap |
 
 Lists return `{items, page, size, totalItems, totalPages}` (`page` is zero-based; `size` is capped at 50).
@@ -267,6 +280,16 @@ Jobs run in-process. A job still running when the server shuts down is marked `J
 - **Alternative versions are discovery requests of mode `VARIANT`.** They reuse the job runner, polling, validation and the Discover results view. The optional instruction is stored as the request's query, and the new ideas point at the original through `parent_idea_id`. A variant run asks for 3 ideas.
 - **Dashboard widgets use the existing list endpoints** (`/saved-projects`, `/ideas`, `/discovery/requests`) rather than a dedicated dashboard endpoint. Roadmap progress on active projects arrives in Milestone 5; until then the widget shows the status.
 - **Notes are plain text** (at most 10,000 characters), sanitised like all other user text, and saved explicitly rather than on every keystroke.
+
+## Decisions made during Milestone 7
+
+- **Synchronous answers.** Sending a message waits for the answer (the provider's read timeout applies) instead of running a background job, which keeps the chat simple. Streaming over SSE remains a possible later improvement. The question and the answer are stored together only after the model answered, so a failed call leaves nothing half-finished and the frontend keeps the typed question for a retry.
+- **Free-text calls go through `AiGateway.chat`**, with the same budget check, retries and usage accounting as structured calls. An empty answer counts as invalid output; an answer cut off at the length limit is stored with `truncated = true` and the UI says so.
+- **Context per message** (`MentorContextBuilder`): the system rules, then the project (idea, MVP features, stack, architecture, roadmap progress, current phase, up to 40 tasks with the current phase first, and the task in focus), the developer profile, the rolling summary, and the most recent messages: at most 16 messages and about 24,000 characters, always starting with a question.
+- **Summary folding.** Messages that fall out of that window and are not yet summarised are folded into the conversation's summary by a FAST-tier call before the answer is generated. `summarized_through` records how far the summary reaches, so each message is summarised once.
+- **Concurrent sends** to the same conversation: the second one gets 409 `CONFLICT_VERSION` instead of interleaving messages.
+- **Task focus.** A question can name a task of the idea's current roadmap (`taskId`); tasks of other roadmaps are rejected with 400. The link is kept on the message and cleared if the task is later deleted.
+- **Markdown** is rendered with `react-markdown` and GitHub extensions, with raw HTML skipped, unsafe URLs removed, images replaced by their alt text, and links opened with `rel="noopener noreferrer nofollow"`.
 
 ## Decisions made during Milestone 6
 

@@ -16,6 +16,9 @@ import type {
   GenerateRoadmapRequest,
   LibraryOptions,
   LibrarySort,
+  MentorConversation,
+  MentorExchange,
+  MentorMessagePage,
   NewTaskRequest,
   LoginRequest,
   Me,
@@ -28,6 +31,7 @@ import type {
   Roadmap,
   RoadmapOptions,
   RoadmapVersion,
+  SendMessageRequest,
   RegisterRequest,
   SearchRequest,
   SavedProject,
@@ -95,6 +99,8 @@ export const queryKeys = {
   exploreOptions: ['explorations', 'options'] as const,
   exploration: (id: string) => ['explorations', 'byId', id] as const,
   ideaExplorations: (ideaId: string) => ['explorations', 'idea', ideaId] as const,
+  mentorConversations: (ideaId: string) => ['mentor', 'conversations', ideaId] as const,
+  mentorMessages: (conversationId: string) => ['mentor', 'messages', conversationId] as const,
 }
 
 export const authApi = {
@@ -245,5 +251,31 @@ export const exploreApi = {
     apiRequest<DiscoveryRequest>(
       `/explorations/${encodeURIComponent(explorationId)}/stacks/${encodeURIComponent(stackKey)}/adopt`,
       { method: 'POST' },
+    ),
+}
+
+export const mentorApi = {
+  list: (ideaId: string, signal?: AbortSignal) =>
+    apiRequest<MentorConversation[]>(`/ideas/${encodeURIComponent(ideaId)}/mentor/conversations`, {
+      signal,
+    }),
+  create: (ideaId: string, title?: string) =>
+    apiRequest<MentorConversation>(`/ideas/${encodeURIComponent(ideaId)}/mentor/conversations`, {
+      method: 'POST',
+      body: title ? { title } : {},
+    }),
+  delete: (conversationId: string) =>
+    apiRequest<void>(`/mentor/conversations/${encodeURIComponent(conversationId)}`, {
+      method: 'DELETE',
+    }),
+  messages: (conversationId: string, before?: number, signal?: AbortSignal) =>
+    apiRequest<MentorMessagePage>(
+      `/mentor/conversations/${encodeURIComponent(conversationId)}/messages${toQueryString({ before, size: 30 })}`,
+      { signal },
+    ),
+  send: (conversationId: string, body: SendMessageRequest) =>
+    apiRequest<MentorExchange>(
+      `/mentor/conversations/${encodeURIComponent(conversationId)}/messages`,
+      { method: 'POST', body },
     ),
 }
