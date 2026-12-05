@@ -42,6 +42,33 @@ function message(
   }
 }
 
+/**
+ * A conversation whose messages live on the "server": sent exchanges show up in later history
+ * requests, like the real API.
+ */
+function storedMessages() {
+  const stored: MentorMessage[] = []
+  return {
+    stored,
+    get: () => HttpResponse.json({ items: [...stored], hasMore: false }),
+    record: (body: SendMessageRequest) => {
+      const question = message(stored.length + 1, 'USER', body.content, body.taskId ?? null)
+      const answer = message(
+        stored.length + 2,
+        'ASSISTANT',
+        '1. List the stories.',
+        body.taskId ?? null,
+      )
+      stored.push(question, answer)
+      return HttpResponse.json({
+        question,
+        answer,
+        conversation: conversation({ messageCount: stored.length }),
+      })
+    },
+  }
+}
+
 function withIdea() {
   server.use(http.get(`/api/v1/ideas/${IDEA_ID}`, () => HttpResponse.json(ideaDetail)))
 }
@@ -159,22 +186,17 @@ describe('mentor page', () => {
     signIn()
     withIdea()
     const sent: SendMessageRequest[] = []
+    const messages = storedMessages()
     server.use(
       http.get(`/api/v1/ideas/${IDEA_ID}/roadmap`, () => HttpResponse.json(roadmap())),
       http.get(`/api/v1/ideas/${IDEA_ID}/mentor/conversations`, () =>
         HttpResponse.json([conversation({ title: 'Planning', messageCount: 0 })]),
       ),
-      http.get(`/api/v1/mentor/conversations/${CONVERSATION_ID}/messages`, () =>
-        HttpResponse.json({ items: [], hasMore: false }),
-      ),
+      http.get(`/api/v1/mentor/conversations/${CONVERSATION_ID}/messages`, messages.get),
       http.post(`/api/v1/mentor/conversations/${CONVERSATION_ID}/messages`, async ({ request }) => {
         const body = (await request.json()) as SendMessageRequest
         sent.push(body)
-        return HttpResponse.json({
-          question: message(1, 'USER', body.content, 't-scope'),
-          answer: message(2, 'ASSISTANT', '1. List the stories.', 't-scope'),
-          conversation: conversation({ messageCount: 2 }),
-        })
+        return messages.record(body)
       }),
     )
     renderApp(`/ideas/${IDEA_ID}/mentor?task=t-scope&action=breakdown`)
@@ -197,6 +219,48 @@ describe('mentor page', () => {
     )
     expect(await screen.findByText('List the stories.')).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByText(/About task/)).not.toBeInTheDocument())
+  })
+
+  it('keeps a sent exchange when an older history response arrives after it', async () => {
+    const user = userEvent.setup()
+    signIn()
+    withIdea()
+    const messages = storedMessages()
+    let posted!: () => void
+    const postDone = new Promise<void>((resolve) => (posted = resolve))
+    let staleDelivered = false
+    let historyRequests = 0
+    server.use(
+      http.get(`/api/v1/ideas/${IDEA_ID}/mentor/conversations`, () =>
+        HttpResponse.json([conversation({ title: 'Planning' })]),
+      ),
+      http.get(`/api/v1/mentor/conversations/${CONVERSATION_ID}/messages`, async () => {
+        historyRequests += 1
+        if (historyRequests > 1) return messages.get()
+        // The first history request is answered with the state before the question was sent,
+        // but only delivered after the send has completed (a slow network).
+        const snapshot = HttpResponse.json({ items: [...messages.stored], hasMore: false })
+        await postDone
+        await new Promise((resolve) => setTimeout(resolve, 50))
+        staleDelivered = true
+        return snapshot
+      }),
+      http.post(`/api/v1/mentor/conversations/${CONVERSATION_ID}/messages`, async ({ request }) => {
+        const response = messages.record((await request.json()) as SendMessageRequest)
+        posted()
+        return response
+      }),
+    )
+    renderApp(`/ideas/${IDEA_ID}/mentor`)
+
+    await user.type(await screen.findByLabelText('Your question'), 'Where do I start?')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    expect(await screen.findByText('List the stories.')).toBeInTheDocument()
+
+    await waitFor(() => expect(staleDelivered).toBe(true))
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(screen.getByText('Where do I start?')).toBeInTheDocument()
+    expect(screen.getByText('List the stories.')).toBeInTheDocument()
   })
 
   it('keeps the new conversation selected after a quick action creates it', async () => {

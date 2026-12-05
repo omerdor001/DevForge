@@ -99,10 +99,15 @@ export function useSendMessage(ideaId: string) {
       taskId?: string
     }) => mentorApi.send(conversationId, { content, taskId }),
     onSuccess: (exchange, { conversationId }) => {
-      queryClient.setQueryData<InfiniteData<MentorMessagePage, number | undefined>>(
-        queryKeys.mentorMessages(conversationId),
-        (data) => appendExchange(data, exchange),
+      const key = queryKeys.mentorMessages(conversationId)
+      // A history request still in flight was answered before this exchange existed; when it
+      // lands it would replace the cache and the new question and answer would vanish.
+      const historyInFlight = queryClient.isFetching({ queryKey: key }) > 0
+      queryClient.setQueryData<InfiniteData<MentorMessagePage, number | undefined>>(key, (data) =>
+        appendExchange(data, exchange),
       )
+      // Refetching cancels that request and loads the server's copy, which includes the exchange.
+      if (historyInFlight) void queryClient.invalidateQueries({ queryKey: key })
       queryClient.setQueryData<MentorConversation[]>(
         queryKeys.mentorConversations(ideaId),
         (list) =>
