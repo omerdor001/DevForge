@@ -217,7 +217,8 @@ describe('mentor page', () => {
         },
       ]),
     )
-    expect(await screen.findByText('List the stories.')).toBeInTheDocument()
+    // Sending clears the quick action, which re-mounts the conversation panel: query afresh.
+    await waitFor(() => expect(screen.getByText('List the stories.')).toBeInTheDocument())
     await waitFor(() => expect(screen.queryByText(/About task/)).not.toBeInTheDocument())
   })
 
@@ -268,6 +269,14 @@ describe('mentor page', () => {
     signIn()
     withIdea()
     let created = false
+    // Like the server: once sent, the exchange is part of the history. (The history request for
+    // the new conversation may start before or after the send completes.)
+    const exchange = {
+      question: message(1, 'USER', 'Which tests?', 't-scope'),
+      answer: message(2, 'ASSISTANT', 'Test the empty input.', 't-scope'),
+      conversation: conversation({ messageCount: 2 }),
+    }
+    let sent = false
     server.use(
       http.get(`/api/v1/ideas/${IDEA_ID}/roadmap`, () => HttpResponse.json(roadmap())),
       http.get(`/api/v1/ideas/${IDEA_ID}/mentor/conversations`, () =>
@@ -278,15 +287,15 @@ describe('mentor page', () => {
         return HttpResponse.json(conversation(), { status: 201 })
       }),
       http.get(`/api/v1/mentor/conversations/${CONVERSATION_ID}/messages`, () =>
-        HttpResponse.json({ items: [], hasMore: false }),
-      ),
-      http.post(`/api/v1/mentor/conversations/${CONVERSATION_ID}/messages`, () =>
         HttpResponse.json({
-          question: message(1, 'USER', 'Which tests?', 't-scope'),
-          answer: message(2, 'ASSISTANT', 'Test the empty input.', 't-scope'),
-          conversation: conversation({ messageCount: 2 }),
+          items: sent ? [exchange.question, exchange.answer] : [],
+          hasMore: false,
         }),
       ),
+      http.post(`/api/v1/mentor/conversations/${CONVERSATION_ID}/messages`, () => {
+        sent = true
+        return HttpResponse.json(exchange)
+      }),
     )
     const { router } = renderApp(`/ideas/${IDEA_ID}/mentor?task=t-scope&action=tests`)
 
@@ -297,7 +306,8 @@ describe('mentor page', () => {
     )
     await user.click(screen.getByRole('button', { name: 'Send' }))
 
-    expect(await screen.findByText('Test the empty input.')).toBeInTheDocument()
+    // Sending clears the quick action, which re-mounts the conversation panel: query afresh.
+    await waitFor(() => expect(screen.getByText('Test the empty input.')).toBeInTheDocument())
     await waitFor(() => expect(router.state.location.search).toBe(`?c=${CONVERSATION_ID}`))
   })
 
