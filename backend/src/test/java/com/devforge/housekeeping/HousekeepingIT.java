@@ -103,6 +103,19 @@ class HousekeepingIT extends IntegrationTest {
     }
 
     @Test
+    void purgesDeleteEverythingAcrossSeveralBatches() {
+        ApiClient client = registeredClient();
+        String requestId = search(client).path("id").asString();
+        backdate(requestId);
+
+        // Four ideas in batches of three: one full batch, then a short one ends the loop.
+        assertThat(housekeeping.purgeUnsavedIdeas(CUTOFF, 3)).isEqualTo(4);
+        assertThat(housekeeping.purgeUnsavedIdeas(CUTOFF, 3)).isZero();
+        assertThat(housekeeping.purgeEmptyRequests(CUTOFF, 1)).isEqualTo(1);
+        assertThat(client.get("/api/v1/discovery/requests/" + requestId).status()).isEqualTo(404);
+    }
+
+    @Test
     void unusedCustomTechnologiesAreRemovedButCuratedAndUsedOnesStay() {
         ApiClient client = registeredClient();
         client.put("/api/v1/profile", ApiClient.json("experienceLevel", "ADVANCED", "interests", List.of(),

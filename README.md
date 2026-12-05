@@ -134,6 +134,9 @@ cd frontend && npm run build && npm run size   # production build and gzip bundl
 
   The stub responses in `e2e/wiremock/__files` are the backend's own test fixtures
   (`AiOutputs.valid()`, `RoadmapOutputs.valid()`) wrapped in a Chat Completions envelope.
+- **Query plans:** `scripts/perf/run.sh` loads production-sized synthetic data into a throwaway
+  PostgreSQL container and runs `EXPLAIN ANALYZE` on every query shape; results and decisions are in
+  [docs/performance/explain-review.md](docs/performance/explain-review.md).
 - **N+1 guard:** `QueryCountIT` checks that list endpoints run the same number of SQL statements for
   2 items as for 8.
 - **Bundle budget:** `npm run size` fails when the entry chunk exceeds 180 kB gzip, any lazy chunk

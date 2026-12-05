@@ -221,14 +221,14 @@ Tests
 - [x] Playwright smoke suite (auth → discover → save → roadmap → task progress, plus sign-in guard) against Compose in CI with WireMock'd AI (`e2e/`, `docker-compose.e2e.yml`)
 - [x] Security review: [ASVS L1 checklist](docs/security/asvs-l1-checklist.md) with an ownership audit of every endpoint, Dependabot (Maven, npm, Actions, Docker), `npm audit` in CI, CSP and header tuning, rate-limit review, security-event logging. OWASP Dependency-Check and GitHub secret scanning are owner actions listed in the checklist.
 - [x] Performance: N+1 audit (`QueryCountIT`, Hibernate statistics), route code-splitting (entry chunk 1,016 kB → 538 kB), gzip bundle budget in CI
-- [ ] Performance: indexes checked with `EXPLAIN` on production-sized data
+- [x] Performance: indexes checked with `EXPLAIN` on production-sized data ([review](docs/performance/explain-review.md), `scripts/perf`): reads already indexed; three missing foreign-key indexes added (V9), turning a 39 s account deletion into 1 s and a 278 s housekeeping purge into 3 s; housekeeping deletes in batches
 - [x] Observability: Actuator liveness/readiness, Micrometer AI metrics (latency, tokens, estimated cost by operation, model and outcome), opt-in Prometheus endpoint
 - [x] Email: verification and password reset through a pluggable mail sender (SMTP when `SMTP_HOST` is set, log fallback in development); hashed single-use tokens, no account enumeration, reset signs out every session; SPA pages for verify, forgot and reset plus an unverified-address banner
 - [x] CI/CD: CI on every branch; release workflow pushes images to GHCR and creates a GitHub release on `v*` tags; Flyway runs at startup with a documented backup-and-restore rollback
 - [x] `docker-compose.prod.yml`, `application-prod.yml`, [deployment guide](docs/deployment.md) (TLS via Caddy or nginx, Postgres backups and restore, upgrades, operations)
 - [x] Housekeeping job: unused custom technologies daily; unsaved ideas after `UNSAVED_IDEA_RETENTION` (off by default until the retention question in PLAN §10 is decided); expired sessions by Spring Session's own cleanup
 
-**Status: in progress.** Remaining: `EXPLAIN` review, and the owner actions in the security checklist (including an SMTP provider).
+**Status: in progress.** Remaining: the owner actions in the security checklist (including an SMTP provider) and the `v1.0.0` tag.
 
 **Exit:** tagged release `v1.0.0` deployable from the docs alone. Security checklist signed off.
 
