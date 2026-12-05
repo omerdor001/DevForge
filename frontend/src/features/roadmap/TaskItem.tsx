@@ -5,6 +5,7 @@ import { ArrowDownIcon, ArrowUpIcon, GripVerticalIcon, PencilIcon } from 'lucide
 import type { RoadmapTask, TaskPriority } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { formatEstimate } from './estimate'
 
 const PRIORITY_STYLES: Record<TaskPriority, string> = {
   CRITICAL: 'bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-200',
@@ -16,6 +17,7 @@ const PRIORITY_STYLES: Record<TaskPriority, string> = {
 export function TaskItem({
   task,
   priorityLabel,
+  finish,
   dependencyTitles,
   canMoveUp,
   canMoveDown,
@@ -25,6 +27,8 @@ export function TaskItem({
 }: {
   task: RoadmapTask
   priorityLabel: string
+  /** Estimated finish date (open tasks only). */
+  finish?: string
   dependencyTitles: string[]
   canMoveUp: boolean
   canMoveDown: boolean
@@ -97,6 +101,7 @@ export function TaskItem({
           )}
           {skipped && <span className="rounded-full border px-2 py-0.5">Skipped</span>}
           {task.custom && <span className="rounded-full border px-2 py-0.5">Custom</span>}
+          {finish && <span title="Estimated finish">≈ {formatEstimate(finish)}</span>}
         </div>
         {dependencyTitles.length > 0 && (
           <p className="text-xs text-muted-foreground">After: {dependencyTitles.join(', ')}</p>

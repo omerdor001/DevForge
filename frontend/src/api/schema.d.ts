@@ -138,6 +138,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/roadmaps/{roadmapId}/export/github": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a GitHub issue for every open task
+         * @description Tasks that already have an issue in the repository are skipped, so it can be run again after adding tasks or after a failure. 503 GITHUB_NOT_CONFIGURED without GITHUB_TOKEN; 502 GITHUB_EXPORT_FAILED when GitHub refuses (the message says why). 10 exports per hour.
+         */
+        post: operations["exportGitHub"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profile/skip-onboarding": {
         parameters: {
             query?: never;
@@ -595,6 +615,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/roadmaps/{roadmapId}/export/markdown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the roadmap as a Markdown checklist
+         * @description Includes progress, the calendar estimate, dependencies and acceptance criteria.
+         */
+        get: operations["exportMarkdown"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/roadmaps/options": {
         parameters: {
             query?: never;
@@ -949,6 +989,15 @@ export interface components {
         ReorderRequest: {
             taskIds: string[];
         };
+        PhaseEstimateResponse: {
+            /** Format: uuid */
+            phaseId: string;
+            /**
+             * Format: date
+             * @description Null when the phase has no open task.
+             */
+            finish: string | null;
+        };
         PhaseResponse: {
             /** Format: uuid */
             id: string;
@@ -1005,6 +1054,28 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             completedAt: string | null;
+            /** @description Present once the roadmap has succeeded. */
+            schedule: components["schemas"]["ScheduleResponse"] | null;
+        };
+        /** @description Calendar estimate for the open tasks, worked through in roadmap order at the roadmap's weekly hours from startsOn (today, UTC). Done and skipped tasks take no time. */
+        ScheduleResponse: {
+            /** Format: date */
+            startsOn: string;
+            /**
+             * Format: date
+             * @description Null when no open task is left.
+             */
+            finish: string | null;
+            /** Format: int32 */
+            remainingHours: number;
+            phases: components["schemas"]["PhaseEstimateResponse"][];
+            tasks: components["schemas"]["TaskEstimateResponse"][];
+        };
+        TaskEstimateResponse: {
+            /** Format: uuid */
+            taskId: string;
+            /** Format: date */
+            finish: string;
         };
         TaskResponse: {
             /** Format: uuid */
@@ -1091,6 +1162,33 @@ export interface components {
             /** @enum {string|null} */
             scope?: "MVP" | "OPTIONAL" | null;
             acceptanceCriteria?: string[] | null;
+        };
+        GitHubExportRequest: {
+            /**
+             * @description Target repository as owner/name.
+             * @example octocat/hello-world
+             */
+            repository: string;
+        };
+        ExportedIssueResponse: {
+            /** Format: uuid */
+            taskId: string;
+            title: string;
+            /** Format: int32 */
+            number: number;
+            url: string;
+        };
+        GitHubExportResponse: {
+            repository: string;
+            /** @description Issues created by this export. */
+            created: components["schemas"]["ExportedIssueResponse"][];
+            /** @description Open tasks that already had an issue in this repository. */
+            existing: components["schemas"]["ExportedIssueResponse"][];
+            /**
+             * Format: int32
+             * @description Done or skipped tasks, which are not exported.
+             */
+            skipped: number;
         };
         SendMessageRequest: {
             content: string;
@@ -1471,6 +1569,8 @@ export interface components {
             timeframes: components["schemas"]["OptionResponse"][];
             /** Format: int32 */
             defaultHoursPerWeek: number;
+            /** @description Whether GITHUB_TOKEN is set, so roadmaps can be exported as GitHub issues. */
+            githubExportEnabled: boolean;
         };
         ProfileOptionsResponse: {
             experienceLevels: components["schemas"]["OptionResponse"][];
@@ -1898,6 +1998,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoadmapResponse"];
+                };
+            };
+        };
+    };
+    exportGitHub: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roadmapId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubExportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubExportResponse"];
                 };
             };
         };
@@ -2555,6 +2681,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoadmapResponse"];
+                };
+            };
+        };
+    };
+    exportMarkdown: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roadmapId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/markdown": string;
                 };
             };
         };

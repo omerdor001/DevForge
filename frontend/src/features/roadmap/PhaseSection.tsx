@@ -22,6 +22,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
 import { selectClass } from '../library/LibraryControls'
+import { formatEstimate } from './estimate'
 import { ProgressBar } from './ProgressBar'
 import { TaskItem } from './TaskItem'
 import type { TaskAction } from './useRoadmap'
@@ -33,6 +34,7 @@ function TaskGroup({
   mvpFirst,
   phase,
   titles,
+  taskFinish,
   priorityLabel,
   run,
   onEdit,
@@ -43,6 +45,7 @@ function TaskGroup({
   mvpFirst: boolean
   phase: RoadmapPhase
   titles: Map<string, string>
+  taskFinish: Map<string, string>
   priorityLabel: (value: string) => string
   run: (action: TaskAction) => void
   onEdit: (task: RoadmapTask) => void
@@ -80,6 +83,7 @@ function TaskGroup({
                 key={task.id}
                 task={task}
                 priorityLabel={priorityLabel(task.priority)}
+                finish={taskFinish.get(task.id)}
                 dependencyTitles={task.dependsOn
                   .map((id) => titles.get(id))
                   .filter((t): t is string => Boolean(t))}
@@ -166,6 +170,8 @@ export function PhaseSection({
   phase,
   label,
   titles,
+  finish,
+  taskFinish,
   priorityLabel,
   run,
   onEdit,
@@ -173,6 +179,9 @@ export function PhaseSection({
   phase: RoadmapPhase
   label: string
   titles: Map<string, string>
+  /** Estimated finish of the phase's last open task. */
+  finish?: string
+  taskFinish: Map<string, string>
   priorityLabel: (value: string) => string
   run: (action: TaskAction) => void
   onEdit: (task: RoadmapTask) => void
@@ -195,6 +204,9 @@ export function PhaseSection({
             {p.doneTasks}/{p.totalTasks} done
           </span>
         </div>
+        {finish && (
+          <p className="text-xs text-muted-foreground">Estimated finish {formatEstimate(finish)}</p>
+        )}
         <ProgressBar percent={p.percent} label={`${label} progress`} />
         <p className="text-sm text-muted-foreground">{phase.summary}</p>
       </div>
@@ -205,6 +217,7 @@ export function PhaseSection({
         mvpFirst
         phase={phase}
         titles={titles}
+        taskFinish={taskFinish}
         priorityLabel={priorityLabel}
         run={run}
         onEdit={onEdit}
@@ -216,6 +229,7 @@ export function PhaseSection({
         mvpFirst={false}
         phase={phase}
         titles={titles}
+        taskFinish={taskFinish}
         priorityLabel={priorityLabel}
         run={run}
         onEdit={onEdit}

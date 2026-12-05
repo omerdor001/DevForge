@@ -1,6 +1,7 @@
-import { ApiError, apiRequest } from './client'
+import { ApiError, apiDownload, apiRequest } from './client'
 import type {
   ChangePasswordRequest,
+  GitHubExport,
   DeleteAccountRequest,
   DiscoveryHistoryItem,
   DiscoveryOptions,
@@ -233,6 +234,17 @@ export const roadmapApi = {
       `/roadmaps/${encodeURIComponent(roadmapId)}/phases/${encodeURIComponent(phaseId)}/order`,
       { method: 'PUT', body: { taskIds } },
     ),
+  exportMarkdown: (roadmapId: string) =>
+    apiDownload(
+      `/roadmaps/${encodeURIComponent(roadmapId)}/export/markdown`,
+      'text/markdown',
+      'roadmap.md',
+    ),
+  exportToGitHub: (roadmapId: string, repository: string) =>
+    apiRequest<GitHubExport>(`/roadmaps/${encodeURIComponent(roadmapId)}/export/github`, {
+      method: 'POST',
+      body: { repository },
+    }),
 }
 
 export const exploreApi = {

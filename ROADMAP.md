@@ -234,11 +234,24 @@ Tests
 
 ---
 
+## Milestone 9: Roadmap export  `M`
+
+**Goal:** take a roadmap out of DevForge, and know when it will be done.
+
+- Calendar estimates: an estimated finish date for every open task, each phase and the roadmap, from the weekly hours. Updated on every task change.
+- Markdown export: a downloadable checklist with progress, dates, dependencies and acceptance criteria.
+- GitHub Issues export: one issue per open task through the GitHub API (`GITHUB_TOKEN`), with labels and `#` dependency links. Re-running creates only missing issues, so it is safe after a failure. Mentions are neutralised.
+
+**Exit:** estimates on the roadmap page; both exports covered by unit, integration (fake GitHub server) and UI tests.
+
+**Status: done** (2026-12-05).
+
+---
+
 ## Post-1.0 backlog (not committed)
 - GitHub OAuth login; personal API tokens for CLI use
 - Additional AI providers (Anthropic, Gemini) through `AIProvider`; per-operation provider routing
 - SSE streaming for discovery and mentor; Redis for rate limiting and caching when running multiple instances
-- Export a roadmap to Markdown or GitHub Issues; calendar estimates
 - Team projects and sharing (would need a proper collaboration model)
 - Community gallery of anonymised public ideas
 
@@ -252,4 +265,5 @@ M0 ─► M1 ─► M2 ─► M3 ─► M4 ─► M5 ══► (MVP v0.1.0)
                     │           └──► M7 (needs roadmap context)
                     └──── AI layer reused by M5, M6, M7
 M8 runs last, though CI, security basics and tests are built in from M1.
+M9 (export) builds on M5's roadmaps.
 ```

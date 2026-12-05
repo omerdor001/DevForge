@@ -322,6 +322,45 @@
         }
       }
     },
+    "/api/v1/roadmaps/{roadmapId}/export/github" : {
+      "post" : {
+        "tags" : [ "Roadmaps" ],
+        "summary" : "Create a GitHub issue for every open task",
+        "description" : "Tasks that already have an issue in the repository are skipped, so it can be run again after adding tasks or after a failure. 503 GITHUB_NOT_CONFIGURED without GITHUB_TOKEN; 502 GITHUB_EXPORT_FAILED when GitHub refuses (the message says why). 10 exports per hour.",
+        "operationId" : "exportGitHub",
+        "parameters" : [ {
+          "name" : "roadmapId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GitHubExportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GitHubExportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/profile/skip-onboarding" : {
       "post" : {
         "tags" : [ "Profile" ],
@@ -1227,6 +1266,35 @@
         }
       }
     },
+    "/api/v1/roadmaps/{roadmapId}/export/markdown" : {
+      "get" : {
+        "tags" : [ "Roadmaps" ],
+        "summary" : "Download the roadmap as a Markdown checklist",
+        "description" : "Includes progress, the calendar estimate, dependencies and acceptance criteria.",
+        "operationId" : "exportMarkdown",
+        "parameters" : [ {
+          "name" : "roadmapId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "text/markdown" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/roadmaps/options" : {
       "get" : {
         "tags" : [ "Roadmaps" ],
@@ -1910,6 +1978,21 @@
         },
         "required" : [ "taskIds" ]
       },
+      "PhaseEstimateResponse" : {
+        "type" : "object",
+        "properties" : {
+          "phaseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "finish" : {
+            "type" : [ "string", "null" ],
+            "format" : "date",
+            "description" : "Null when the phase has no open task."
+          }
+        },
+        "required" : [ "finish", "phaseId" ]
+      },
       "PhaseResponse" : {
         "type" : "object",
         "properties" : {
@@ -2040,9 +2123,63 @@
           "completedAt" : {
             "type" : [ "string", "null" ],
             "format" : "date-time"
+          },
+          "schedule" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ScheduleResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Present once the roadmap has succeeded."
           }
         },
-        "required" : [ "assumptions", "budgetHours", "completedAt", "createdAt", "current", "errorCode", "errorMessage", "hoursPerWeek", "id", "ideaId", "phases", "progress", "refinement", "status", "summary", "timeframe", "versionNo" ]
+        "required" : [ "assumptions", "budgetHours", "completedAt", "createdAt", "current", "errorCode", "errorMessage", "hoursPerWeek", "id", "ideaId", "phases", "progress", "refinement", "schedule", "status", "summary", "timeframe", "versionNo" ]
+      },
+      "ScheduleResponse" : {
+        "type" : "object",
+        "description" : "Calendar estimate for the open tasks, worked through in roadmap order at the roadmap's weekly hours from startsOn (today, UTC). Done and skipped tasks take no time.",
+        "properties" : {
+          "startsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "finish" : {
+            "type" : [ "string", "null" ],
+            "format" : "date",
+            "description" : "Null when no open task is left."
+          },
+          "remainingHours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "phases" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PhaseEstimateResponse"
+            }
+          },
+          "tasks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskEstimateResponse"
+            }
+          }
+        },
+        "required" : [ "finish", "phases", "remainingHours", "startsOn", "tasks" ]
+      },
+      "TaskEstimateResponse" : {
+        "type" : "object",
+        "properties" : {
+          "taskId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "finish" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "finish", "taskId" ]
       },
       "TaskResponse" : {
         "type" : "object",
@@ -2313,6 +2450,67 @@
           }
         },
         "required" : [ "phaseId", "title" ]
+      },
+      "GitHubExportRequest" : {
+        "type" : "object",
+        "properties" : {
+          "repository" : {
+            "type" : "string",
+            "description" : "Target repository as owner/name.",
+            "example" : "octocat/hello-world",
+            "maxLength" : 140,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "repository" ]
+      },
+      "ExportedIssueResponse" : {
+        "type" : "object",
+        "properties" : {
+          "taskId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "number" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "number", "taskId", "title", "url" ]
+      },
+      "GitHubExportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "repository" : {
+            "type" : "string"
+          },
+          "created" : {
+            "type" : "array",
+            "description" : "Issues created by this export.",
+            "items" : {
+              "$ref" : "#/components/schemas/ExportedIssueResponse"
+            }
+          },
+          "existing" : {
+            "type" : "array",
+            "description" : "Open tasks that already had an issue in this repository.",
+            "items" : {
+              "$ref" : "#/components/schemas/ExportedIssueResponse"
+            }
+          },
+          "skipped" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Done or skipped tasks, which are not exported."
+          }
+        },
+        "required" : [ "created", "existing", "repository", "skipped" ]
       },
       "SendMessageRequest" : {
         "type" : "object",
@@ -3503,9 +3701,13 @@
           "defaultHoursPerWeek" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "githubExportEnabled" : {
+            "type" : "boolean",
+            "description" : "Whether GITHUB_TOKEN is set, so roadmaps can be exported as GitHub issues."
           }
         },
-        "required" : [ "defaultHoursPerWeek", "phases", "priorities", "scopes", "statuses", "timeframes" ]
+        "required" : [ "defaultHoursPerWeek", "githubExportEnabled", "phases", "priorities", "scopes", "statuses", "timeframes" ]
       },
       "ProfileOptionsResponse" : {
         "type" : "object",

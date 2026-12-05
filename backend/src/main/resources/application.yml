@@ -84,6 +84,10 @@ logging:
     level: "%5p [%X{requestId:-}]"
 
 devforge:
+  github:
+    # Fine-grained token with Issues read/write on the target repos; empty disables the export.
+    token: ${GITHUB_TOKEN:}
+    api-url: ${GITHUB_API_URL:https://api.github.com}
   mail:
     from: ${MAIL_FROM:DevForge <no-reply@localhost>}
     # Public URL of the app, used in email links.

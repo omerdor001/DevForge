@@ -39,6 +39,7 @@ services:
       # Email links point here; it must be the public HTTPS URL users open.
       APP_BASE_URL: ${APP_BASE_URL:?set APP_BASE_URL}
       SMTP_HOST: ${SMTP_HOST:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USERNAME: ${SMTP_USERNAME:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}

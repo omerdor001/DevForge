@@ -72,7 +72,7 @@ class MentorContextBuilderTest {
     private static RoadmapView roadmap(List<PhaseView> phases, Progress progress) {
         return new RoadmapView(UUID.randomUUID(), UUID.randomUUID(), 1, true, RoadmapStatus.SUCCEEDED,
                 ProjectDuration.ONE_MONTH, 10, 40, null, "s", List.of(), phases, progress, null, null, Instant.now(),
-                Instant.now());
+                Instant.now(), null);
     }
 
     private static PhaseView phase(RoadmapPhaseType type, List<TaskView> tasks) {

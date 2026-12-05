@@ -1,12 +1,21 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import type { GenerateRoadmapRequest, Roadmap, UpdateTaskRequest } from '@/api/types'
-import { ideaDetail, page, ROADMAP_ID, roadmap, savedProject, ideaSummaries } from '@/test/fixtures'
+import {
+  ideaDetail,
+  page,
+  ROADMAP_ID,
+  roadmap,
+  roadmapOptions,
+  savedProject,
+  ideaSummaries,
+} from '@/test/fixtures'
 import { renderApp } from '@/test/render'
 import { problem, server, signIn } from '@/test/server'
+import { formatEstimate } from './estimate'
 
 const IDEA_ID = ideaDetail.summary.id
 const PATH = `/ideas/${IDEA_ID}/roadmap`
@@ -236,5 +245,169 @@ describe('roadmap progress elsewhere', () => {
       'href',
       `/ideas/${idea.id}/roadmap`,
     )
+  })
+})
+
+describe('roadmap estimates and export', () => {
+  it('shows the estimated finish of the roadmap, each phase and each open task', async () => {
+    signIn()
+    withIdea()
+    withRoadmap()
+    renderApp(PATH)
+
+    expect(await screen.findByText(formatEstimate('2026-12-28'))).toBeInTheDocument()
+    expect(screen.getByText(/30 h left at 10 h\/week/)).toBeInTheDocument()
+    const planning = screen.getByRole('region', { name: 'Planning' })
+    expect(
+      within(planning).getByText(`Estimated finish ${formatEstimate('2026-12-14')}`),
+    ).toBeInTheDocument()
+    expect(within(planning).getByText(`≈ ${formatEstimate('2026-12-11')}`)).toBeInTheDocument()
+  })
+
+  it('says when nothing is left to estimate', async () => {
+    signIn()
+    withIdea()
+    withRoadmap(
+      roadmap({
+        schedule: {
+          startsOn: '2026-12-07',
+          finish: null,
+          remainingHours: 0,
+          phases: [],
+          tasks: [],
+        },
+      }),
+    )
+    renderApp(PATH)
+    expect(await screen.findByText('All tasks are done or skipped.')).toBeInTheDocument()
+  })
+
+  it('downloads the roadmap as Markdown', async () => {
+    const user = userEvent.setup()
+    signIn()
+    withIdea()
+    withRoadmap()
+    let accept = ''
+    server.use(
+      http.get(`/api/v1/roadmaps/${ROADMAP_ID}/export/markdown`, ({ request }) => {
+        accept = request.headers.get('Accept') ?? ''
+        return new HttpResponse('# Roadmap', {
+          headers: {
+            'Content-Type': 'text/markdown;charset=UTF-8',
+            'Content-Disposition': 'attachment; filename="home-energy-tracker-roadmap-v1.md"',
+          },
+        })
+      }),
+    )
+    const createObjectURL = vi.fn(() => 'blob:roadmap')
+    const revokeObjectURL = vi.fn()
+    Object.assign(URL, { createObjectURL, revokeObjectURL })
+    const downloads: string[] = []
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      downloads.push(this.download)
+    })
+    renderApp(PATH)
+
+    await user.click(await screen.findByRole('button', { name: 'Export' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Download Markdown' }))
+
+    await waitFor(() => expect(downloads).toEqual(['home-energy-tracker-roadmap-v1.md']))
+    expect(accept).toContain('text/markdown')
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:roadmap')
+    click.mockRestore()
+  })
+
+  it('creates GitHub issues and lists the new ones', async () => {
+    const user = userEvent.setup()
+    signIn()
+    withIdea()
+    withRoadmap()
+    const bodies: unknown[] = []
+    server.use(
+      http.post(`/api/v1/roadmaps/${ROADMAP_ID}/export/github`, async ({ request }) => {
+        bodies.push(await request.json())
+        return HttpResponse.json({
+          repository: 'octo/demo',
+          created: [
+            {
+              taskId: 't-stories',
+              title: 'Write user stories',
+              number: 7,
+              url: 'https://github.com/octo/demo/issues/7',
+            },
+          ],
+          existing: [
+            {
+              taskId: 't-scope',
+              title: 'Define MVP scope',
+              number: 3,
+              url: 'https://github.com/octo/demo/issues/3',
+            },
+          ],
+          skipped: 1,
+        })
+      }),
+    )
+    renderApp(PATH)
+
+    await user.click(await screen.findByRole('button', { name: 'Export' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Create GitHub issues…' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Create GitHub issues' })
+    const submit = within(dialog).getByRole('button', { name: 'Create issues' })
+    await user.type(within(dialog).getByLabelText('Repository'), 'not a repo')
+    expect(submit).toBeDisabled()
+    await user.clear(within(dialog).getByLabelText('Repository'))
+    await user.type(within(dialog).getByLabelText('Repository'), 'octo/demo')
+    await user.click(submit)
+
+    expect(await within(dialog).findByRole('status')).toHaveTextContent(
+      'Created 1 issue in octo/demo. 1 already existed. 1 done or skipped task was left out.',
+    )
+    expect(within(dialog).getByRole('link', { name: /#7 Write user stories/ })).toHaveAttribute(
+      'href',
+      'https://github.com/octo/demo/issues/7',
+    )
+    expect(bodies).toEqual([{ repository: 'octo/demo' }])
+  })
+
+  it('explains GitHub errors and a missing token', async () => {
+    const user = userEvent.setup()
+    signIn()
+    withIdea()
+    withRoadmap()
+    server.use(
+      http.post(`/api/v1/roadmaps/${ROADMAP_ID}/export/github`, () =>
+        problem(502, 'GITHUB_EXPORT_FAILED', 'Repository octo/nope was not found.'),
+      ),
+    )
+    renderApp(PATH)
+    await user.click(await screen.findByRole('button', { name: 'Export' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Create GitHub issues…' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Create GitHub issues' })
+    await user.type(within(dialog).getByLabelText('Repository'), 'octo/nope')
+    await user.click(within(dialog).getByRole('button', { name: 'Create issues' }))
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Repository octo/nope was not found.',
+    )
+  })
+
+  it('tells the user to set GITHUB_TOKEN when GitHub export is off', async () => {
+    const user = userEvent.setup()
+    signIn()
+    withIdea()
+    withRoadmap()
+    server.use(
+      http.get('/api/v1/roadmaps/options', () =>
+        HttpResponse.json({ ...roadmapOptions, githubExportEnabled: false }),
+      ),
+    )
+    renderApp(PATH)
+    await user.click(await screen.findByRole('button', { name: 'Export' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Create GitHub issues…' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Create GitHub issues' })
+    expect(within(dialog).getByText('GITHUB_TOKEN')).toBeInTheDocument()
+    expect(within(dialog).queryByLabelText('Repository')).not.toBeInTheDocument()
   })
 })

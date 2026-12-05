@@ -39,7 +39,12 @@ milestones.
 >   - **Long conversations:** older turns are summarised automatically so the mentor keeps the thread without unbounded context.
 >   - **Safe rendering:** answers are Markdown with code blocks; raw HTML, images and script links are never rendered.
 >
-> Quality and deployment (Milestone 8) comes next.
+> - **Milestone 8:** quality and deployment (coverage gates, Playwright smoke tests, email verification and password reset, query review, production Compose).
+>
+> - **Milestone 9:** roadmap export and calendar estimates.
+>   - **Estimates:** from today and your weekly hours, each open task, phase and the whole roadmap gets an estimated finish date. Done and skipped tasks don't count.
+>   - **Markdown:** download the roadmap as a checklist with progress, dates, dependencies and acceptance criteria.
+>   - **GitHub Issues:** one issue per open task (acceptance criteria as a checklist, dependencies as `#links`, labels `devforge` and the phase). Exporting again only creates issues for new tasks. Needs `GITHUB_TOKEN`.
 
 ## Stack
 
@@ -181,6 +186,8 @@ Swagger (unless `OPENAPI_ENABLED=true`) and logs in structured JSON (ECS).
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USERNAME` / `SMTP_PASSWORD` | empty / `587` | SMTP relay for verification and password-reset email. Without a host, emails are written to the log in development and dropped in prod. |
 | `SMTP_AUTH` / `SMTP_STARTTLS` | `true` / `true` | SMTP authentication and STARTTLS |
 | `MAIL_FROM` | `DevForge <no-reply@localhost>` | Sender address (required in prod) |
+| `GITHUB_TOKEN` | empty | Fine-grained token with "Issues: read and write" on the repositories you export to. Without it, the GitHub export returns 503 `GITHUB_NOT_CONFIGURED`; Markdown export always works. |
+| `GITHUB_API_URL` | `https://api.github.com` | GitHub API base (GitHub Enterprise: `https://HOST/api/v3`) |
 | `MAIL_HEALTH_ENABLED` | `false` | Include the SMTP check in `/actuator/health` |
 | `ACTUATOR_EXPOSURE` | `health,info` | Actuator endpoints to expose; add `prometheus` for metrics (never route `/actuator` publicly) |
 
@@ -249,6 +256,8 @@ validation errors add `errors: [{field, message}]`. State-changing requests must
 | GET | `/mentor/conversations/{cid}/messages?before=&size=` | Newest page first, each page oldest first; `before` is a message `seq` |
 | POST | `/mentor/conversations/{cid}/messages` | `{content, taskId?}` (at most 8000 characters). Synchronous; returns the stored question and answer. Rate limited. |
 | PUT | `/roadmaps/{id}/phases/{phaseId}/order` | `{taskIds}`: the phase's full new order; ids from other phases move those tasks; returns the roadmap |
+| GET | `/roadmaps/{id}/export/markdown` | The roadmap as a `text/markdown` attachment |
+| POST | `/roadmaps/{id}/export/github` | `{repository: "owner/name"}`: an issue per open task without one in that repository; returns `{repository, created, existing, skipped}`. 10 per hour. |
 
 Lists return `{items, page, size, totalItems, totalPages}` (`page` is zero-based; `size` is capped at 50).
 
@@ -256,6 +265,7 @@ Error codes so far: `VALIDATION_FAILED`, `MALFORMED_REQUEST`, `UNAUTHENTICATED`,
 `BAD_CREDENTIALS`, `CSRF_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `EMAIL_TAKEN`, `CONFLICT_VERSION`, `JOB_RUNNING`,
 `RATE_LIMITED`, `TOO_MANY_JOBS`, `AI_PROVIDER_NOT_CONFIGURED`, `AI_PROVIDER_UNAVAILABLE`,
 `AI_INVALID_OUTPUT`, `AI_REFUSED`, `AI_BUDGET_EXCEEDED`, `JOB_INTERRUPTED` (stored on failed jobs),
+`GITHUB_NOT_CONFIGURED`, `GITHUB_EXPORT_FAILED`,
 `INTERNAL_ERROR`.
 
 ## Security model (Milestone 1)
@@ -321,6 +331,14 @@ Jobs run in-process. A job still running when the server shuts down is marked `J
 - **Alternative versions are discovery requests of mode `VARIANT`.** They reuse the job runner, polling, validation and the Discover results view. The optional instruction is stored as the request's query, and the new ideas point at the original through `parent_idea_id`. A variant run asks for 3 ideas.
 - **Dashboard widgets use the existing list endpoints** (`/saved-projects`, `/ideas`, `/discovery/requests`) rather than a dedicated dashboard endpoint. Roadmap progress on active projects arrives in Milestone 5; until then the widget shows the status.
 - **Notes are plain text** (at most 10,000 characters), sanitised like all other user text, and saved explicitly rather than on every keystroke.
+
+## Decisions made during Milestone 9
+
+- **Estimates are computed, not stored.** Open tasks (to do or in progress) are laid end to end in roadmap order at the roadmap's weekly hours, starting today (UTC), rounded up to whole days. Days are calendar days: weekly hours already account for when you work. Every change to a task updates the dates.
+- **GitHub export uses one server-side token** (`GITHUB_TOKEN`), which suits a self-hosted, single-owner install. Per-user GitHub sign-in stays in the post-1.0 backlog with OAuth login.
+- **Issues are remembered per task and repository** (`roadmap_task_issues`), and each one is recorded as soon as GitHub creates it. A failure part-way (rate limit, permissions) loses nothing: exporting again continues where it stopped, and never duplicates an issue.
+- **Done and skipped tasks are not exported**; dependencies on already-exported tasks become `#number` links.
+- **Exported text cannot ping anyone:** `@` in AI- or user-written text gets a zero-width space, so GitHub does not turn it into a mention. Markdown special characters are escaped in both exports.
 
 ## Decisions made during Milestone 7
 

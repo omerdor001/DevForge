@@ -22,6 +22,8 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 
 import { selectClass } from '../library/LibraryControls'
+import { ExportMenu } from './ExportMenu'
+import { formatEstimate } from './estimate'
 import { PhaseSection } from './PhaseSection'
 import { ProgressBar } from './ProgressBar'
 import { TaskSheet } from './TaskSheet'
@@ -169,6 +171,9 @@ function RoadmapBoard({
   const label = (list: 'phases' | 'priorities', value: string) =>
     options?.[list].find((o) => o.value === value)?.label ?? value
   const p = roadmap.progress
+  const schedule = roadmap.schedule
+  const taskFinish = new Map(schedule?.tasks.map((t) => [t.taskId, t.finish]))
+  const phaseFinish = new Map(schedule?.phases.map((ph) => [ph.phaseId, ph.finish]))
 
   return (
     <div className="grid gap-6">
@@ -192,6 +197,10 @@ function RoadmapBoard({
             <Button variant="outline" onClick={onRegenerate}>
               <RefreshCwIcon /> Regenerate or refine
             </Button>
+            <ExportMenu
+              roadmapId={roadmap.id}
+              githubEnabled={options?.githubExportEnabled ?? false}
+            />
           </div>
         </div>
         <div className="grid gap-2">
@@ -203,6 +212,21 @@ function RoadmapBoard({
             </span>
           </div>
           <ProgressBar percent={p.percent} label="Overall progress" className="h-3" />
+          {schedule && (
+            <p className="text-sm text-muted-foreground">
+              {schedule.finish ? (
+                <>
+                  Estimated finish{' '}
+                  <span className="font-medium text-foreground">
+                    {formatEstimate(schedule.finish)}
+                  </span>{' '}
+                  · {schedule.remainingHours} h left at {roadmap.hoursPerWeek} h/week
+                </>
+              ) : (
+                'All tasks are done or skipped.'
+              )}
+            </p>
+          )}
         </div>
         {roadmap.assumptions.length > 0 && (
           <details className="text-sm">
@@ -225,6 +249,8 @@ function RoadmapBoard({
             phase={phase}
             label={label('phases', phase.phase)}
             titles={titles}
+            finish={phaseFinish.get(phase.id) ?? undefined}
+            taskFinish={taskFinish}
             priorityLabel={(value) => label('priorities', value)}
             run={(action) => actions.mutate(action)}
             onEdit={setEditing}
