@@ -1,0 +1,17 @@
+{
+  "id" : "chatcmpl-e2e",
+  "object" : "chat.completion",
+  "choices" : [ {
+    "finish_reason" : "stop",
+    "message" : {
+      "role" : "assistant",
+      "content" : "{\"summary\":\"Build the importer first, then the dashboard, then deploy.\",\"assumptions\":[\"Assumed CI reports in JUnit XML.\"],\"phases\":[{\"phase\":\"PLANNING\",\"summary\":\"Goal of planning.\",\"tasks\":[{\"key\":\"PLAN-1\",\"title\":\"Write user stories\",\"description\":\"Do write user stories for this project.\",\"effortHours\":3,\"priority\":\"HIGH\",\"scope\":\"MVP\",\"dependsOn\":[],\"acceptanceCriteria\":[\"It is reviewed\"]},{\"key\":\"PLAN-2\",\"title\":\"Define MVP scope\",\"description\":\"Do define mvp scope for this project.\",\"effortHours\":2,\"priority\":\"HIGH\",\"scope\":\"MVP\",\"dependsOn\":[\"PLAN-1\"],\"acceptanceCriteria\":[\"It is reviewed\"]}]},{\"phase\":\"DESIGN\",\"summary\":\"Goal of design.\",\"tasks\":[{\"key\":\"DES-1\",\"title\":\"Design database schema\",\"description\":\"Do design database schema for this project.\",\"effortHours\":3,\"priority\":\"HIGH\",\"scope\":\"MVP\",\"dependsOn\":[\"PLAN-2\"],\"acceptanceCriteria\":[\"It is reviewed\"]},{\"key\":\"DES-2\",\"title\":\"Specify REST API\",\"description\":\"Do specify rest api for this project.\",\"effortHours\":3,\"priority\":\"HIGH\",\"scope\":\"MVP\",\"dependsOn\":[\"DES-1\"],\"acceptanceCriteria\":[\"It is reviewed\"]}]},{\"phase\":\"DEVELOPMENT\",\"summary\":\"Goal of development.\",\"tasks\":[{\"key\":\"DEV-1\",\"title\":\"Implement importer\",\"description\":\"Do implement importer for this project.\",\"effortHours\":8,\"priority\":\"HIGH\",\"scope\":\"MVP\",\"dependsOn\":[\"DES-2\"],\"acceptanceCriteria\":[\"It is reviewed\"]},{\"key\":\"DEV-2\",\"title\":\"Build dashboard UI\",\"description\":\"Do build dashboard ui for this project.\",\"effortHours\":6,\"priority\":\"HIGH\",\"scope\":\"MVP\",\"dependsOn\":[\"DEV-1\"],\"acceptanceCriteria\":[\"It is reviewed\"]},{\"key\":\"DEV-3\",\"title\":\"Add Slack alerts\",\"description\":\"Do add slack alerts for this project.\",\"effortHours\":6,\"priority\":\"HIGH\",\"scope\":\"OPTIONAL\",\"dependsOn\":[\"DEV-1\"],\"acceptanceCriteria\":[\"It is reviewed\"]}]},{\"phase\":\"TESTING\",\"summary\":\"Goal of testing.\",\"tasks\":[{\"key\":\"TEST-1\",\"title\":\"Write integration tests\",\"description\":\"Do write integration tests for this project.\",\"effortHours\":3,\"priority\":\"HIGH\",\"scope\":\"MVP\",\"dependsOn\":[\"DEV-1\"],\"acceptanceCriteria\":[\"It is reviewed\"]}]},{\"phase\":\"DEPLOYMENT\",\"summary\":\"Goal of deployment.\",\"tasks\":[{\"key\":\"DEP-1\",\"title\":\"Dockerize the app\",\"description\":\"Do dockerize the app for this project.\",\"effortHours\":2,\"priority\":\"HIGH\",\"scope\":\"MVP\",\"dependsOn\":[\"DEV-2\"],\"acceptanceCriteria\":[\"It is reviewed\"]},{\"key\":\"DEP-2\",\"title\":\"Set up monitoring\",\"description\":\"Do set up monitoring for this project.\",\"effortHours\":6,\"priority\":\"HIGH\",\"scope\":\"OPTIONAL\",\"dependsOn\":[\"DEP-1\"],\"acceptanceCriteria\":[\"It is reviewed\"]}]}]}"
+    },
+    "index" : 0
+  } ],
+  "model" : "gpt-5-mini-2025-08-07",
+  "usage" : {
+    "completion_tokens" : 3400,
+    "prompt_tokens" : 1200
+  }
+}

@@ -95,10 +95,45 @@ jobs:
       - name: Bundle-size budget
         run: npm run size
 
-  docker:
-    name: Docker images build
+  e2e:
+    name: End-to-end smoke (Compose + Playwright, AI stubbed by WireMock)
     runs-on: ubuntu-latest
     needs: [backend, frontend]
+    timeout-minutes: 20
+    env:
+      COMPOSE: docker compose -f docker-compose.yml -f docker-compose.e2e.yml
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose build
+      # Building the images here also covers what the former "Docker images build" job checked.
+      - name: Start the stack
+        run: $COMPOSE up -d --build --wait --wait-timeout 300
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - name: Install Playwright
+        working-directory: e2e
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Type-check the tests
+        working-directory: e2e
+        run: npm run typecheck
+      - name: Smoke tests
+        working-directory: e2e
+        run: npm test
+      - name: Stack logs
+        if: failure()
+        run: $COMPOSE logs --no-color > compose.log
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+            compose.log
+      - name: Stop the stack
+        if: always()
+        run: $COMPOSE down -v

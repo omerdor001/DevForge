@@ -122,6 +122,18 @@ cd frontend && npm run build && npm run size   # production build and gzip bundl
 
 - **Coverage:** `./mvnw verify` merges unit and integration test coverage into
   `backend/target/site/jacoco/index.html`. CI publishes it as an artifact and a per-package summary.
+- **End-to-end smoke:** Playwright drives the Compose stack (nginx, SPA, API, PostgreSQL) through
+  register → discover → save → roadmap → check off a task. WireMock stands in for OpenAI, so no key
+  is needed. CI runs it on every push.
+
+  ```bash
+  docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build --wait
+  cd e2e && npm ci && npx playwright install chromium && npm test
+  docker compose -f docker-compose.yml -f docker-compose.e2e.yml down -v
+  ```
+
+  The stub responses in `e2e/wiremock/__files` are the backend's own test fixtures
+  (`AiOutputs.valid()`, `RoadmapOutputs.valid()`) wrapped in a Chat Completions envelope.
 - **N+1 guard:** `QueryCountIT` checks that list endpoints run the same number of SQL statements for
   2 items as for 8.
 - **Bundle budget:** `npm run size` fails when the entry chunk exceeds 180 kB gzip, any lazy chunk

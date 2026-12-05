@@ -218,7 +218,7 @@ Tests
 **Goal:** production readiness.
 
 - [x] Coverage: JaCoCo merges unit and integration coverage; `verify` fails below 80% lines for service (`*.application`) and AI/validation packages or 85% overall (currently 93–100% per service package). CI publishes the report and a per-package summary.
-- [ ] Playwright smoke suite (auth → discover → save → roadmap) against Compose in CI with WireMock'd AI
+- [x] Playwright smoke suite (auth → discover → save → roadmap → task progress, plus sign-in guard) against Compose in CI with WireMock'd AI (`e2e/`, `docker-compose.e2e.yml`)
 - [x] Security review: [ASVS L1 checklist](docs/security/asvs-l1-checklist.md) with an ownership audit of every endpoint, Dependabot (Maven, npm, Actions, Docker), `npm audit` in CI, CSP and header tuning, rate-limit review, security-event logging. OWASP Dependency-Check and GitHub secret scanning are owner actions listed in the checklist.
 - [x] Performance: N+1 audit (`QueryCountIT`, Hibernate statistics), route code-splitting (entry chunk 1,016 kB → 538 kB), gzip bundle budget in CI
 - [ ] Performance: indexes checked with `EXPLAIN` on production-sized data
@@ -228,7 +228,7 @@ Tests
 - [x] `docker-compose.prod.yml`, `application-prod.yml`, [deployment guide](docs/deployment.md) (TLS via Caddy or nginx, Postgres backups and restore, upgrades, operations)
 - [x] Housekeeping job: unused custom technologies daily; unsaved ideas after `UNSAVED_IDEA_RETENTION` (off by default until the retention question in PLAN §10 is decided); expired sessions by Spring Session's own cleanup
 
-**Status: in progress.** Remaining: Playwright smoke suite, `EXPLAIN` review, and the owner actions in the security checklist (including an SMTP provider).
+**Status: in progress.** Remaining: `EXPLAIN` review, and the owner actions in the security checklist (including an SMTP provider).
 
 **Exit:** tagged release `v1.0.0` deployable from the docs alone. Security checklist signed off.
 
