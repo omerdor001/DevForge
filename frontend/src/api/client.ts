@@ -115,5 +115,29 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   if (response.status === 204 || response.headers.get('Content-Length') === '0') {
     return undefined as T
   }
-  return (await response.json()) as T
+  // 202 Accepted (e.g. password reset) carries no body, and chunked responses have no length.
+  const text = await response.text()
+  return (text ? JSON.parse(text) : undefined) as T
+}
+
+/** A file the server sends as an attachment, named by its `Content-Disposition` header. */
+export interface Download {
+  blob: Blob
+  filename: string
+}
+
+/** GETs a non-JSON resource (e.g. an export); errors are still {@link ApiError}s. */
+export async function apiDownload(
+  path: string,
+  accept: string,
+  fallbackName: string,
+): Promise<Download> {
+  const response = await fetch(`${API_BASE}${path}`, {
+    headers: { Accept: `${accept}, application/problem+json` },
+    credentials: 'same-origin',
+  })
+  if (!response.ok) throw await toApiError(response)
+  const disposition = response.headers.get('Content-Disposition') ?? ''
+  const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? fallbackName
+  return { blob: await response.blob(), filename }
 }

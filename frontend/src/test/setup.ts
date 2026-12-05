@@ -6,8 +6,10 @@ import { compareTray } from '@/features/explore/compareStore'
 
 import { server } from './server'
 
-// The full suite runs files in parallel; on slower machines 1 s is too tight for findBy*.
-configure({ asyncUtilTimeout: 5000 })
+// The full suite runs files in parallel, and pages are lazy routes: the first visit to a page in a
+// test imports (and transforms) its module, which can take seconds under load. findBy*/waitFor get
+// 10 s; the per-test timeout (vite.config.ts) is 15 s.
+configure({ asyncUtilTimeout: 10_000 })
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterEach(() => {

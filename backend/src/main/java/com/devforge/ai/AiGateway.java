@@ -138,6 +138,49 @@ public class AiGateway {
         throw AiException.invalidOutput();
     }
 
+    /** Free-text answer; {@code truncated} is true when the model hit the output limit. */
+    public record TextResult(String text, String model, boolean truncated) {
+    }
+
+    /**
+     * Free-text completion with the same budget check, retries and usage accounting as
+     * {@link #generate}. There is no schema to validate against: an empty answer counts as invalid
+     * output, and a truncated answer is returned with {@code truncated = true}.
+     */
+    public TextResult chat(TextCall call) {
+        if (!provider.isConfigured()) {
+            throw AiException.notConfigured();
+        }
+        if (usage.budgetExceeded(call.userId())) {
+            throw AiException.budgetExceeded();
+        }
+        CallContext context = new CallContext(call.userId(), call.operation(), provider.id(), call.promptId(),
+                call.promptVersion(), call.referenceId());
+        String model = provider.modelFor(call.tier());
+        AiCompletionRequest request = new AiCompletionRequest(call.tier(), List.copyOf(call.messages()), null, null,
+                call.maxOutputTokens());
+        long started = System.nanoTime();
+        AiCompletion completion = completeWithRetry(request, context, model);
+        long latencyMs = Duration.ofNanos(System.nanoTime() - started).toMillis();
+        String text = completion.content() == null ? "" : completion.content().strip();
+
+        if (completion.finishReason() == AiCompletion.FinishReason.REFUSAL) {
+            usage.record(context, completion.model(), completion, latencyMs, Outcome.REFUSED);
+            throw AiException.refused();
+        }
+        if (text.isEmpty()) {
+            usage.record(context, completion.model(), completion, latencyMs, Outcome.INVALID_OUTPUT);
+            throw AiException.invalidOutput();
+        }
+        boolean truncated = completion.finishReason() == AiCompletion.FinishReason.LENGTH;
+        usage.record(context, completion.model(), completion, latencyMs,
+                truncated ? Outcome.TRUNCATED : Outcome.SUCCESS);
+        log.info("AI chat call succeeded: operation={} prompt={}@{} model={} in={} out={} ms={} truncated={}",
+                call.operation(), call.promptId(), call.promptVersion(), completion.model(),
+                completion.inputTokens(), completion.outputTokens(), latencyMs, truncated);
+        return new TextResult(text, completion.model(), truncated);
+    }
+
     private AiCompletion completeWithRetry(AiCompletionRequest request, CallContext context, String model) {
         Duration backoff = retry.initialBackoff();
         for (int attempt = 0; ; attempt++) {

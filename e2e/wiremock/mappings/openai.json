@@ -1,0 +1,46 @@
+{
+  "mappings": [
+    {
+      "name": "Discovery: four ranked ideas",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/chat/completions",
+        "bodyPatterns": [
+          { "matchesJsonPath": "$.response_format.json_schema[?(@.name == 'DiscoveryOutput')]" }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "bodyFileName": "discovery.json"
+      }
+    },
+    {
+      "name": "Roadmap: five phases, ten tasks (fits one month at 10 h/week)",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/chat/completions",
+        "bodyPatterns": [
+          { "matchesJsonPath": "$.response_format.json_schema[?(@.name == 'RoadmapOutput')]" }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "bodyFileName": "roadmap.json"
+      }
+    },
+    {
+      "name": "Anything else fails loudly, so a new AI call in the smoke path is noticed",
+      "priority": 10,
+      "request": { "method": "ANY", "urlPattern": ".*" },
+      "response": {
+        "status": 500,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "error": { "type": "e2e_unstubbed", "message": "No WireMock stub for this request" } }
+      }
+    }
+  ]
+}

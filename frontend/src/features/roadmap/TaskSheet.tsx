@@ -1,5 +1,6 @@
-import { Trash2Icon } from 'lucide-react'
+import { BotIcon, Trash2Icon } from 'lucide-react'
 import { useId, useState } from 'react'
+import { Link } from 'react-router'
 
 import type {
   Roadmap,
@@ -215,6 +216,21 @@ function TaskForm({
           })}
         </div>
       </fieldset>
+      <div className="grid gap-2 rounded-md border p-3">
+        <p className="text-sm font-medium">Ask the mentor about this task</p>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild size="sm" variant="outline">
+            <Link to={`/ideas/${roadmap.ideaId}/mentor?task=${task.id}&action=breakdown`}>
+              <BotIcon /> Break it down
+            </Link>
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link to={`/ideas/${roadmap.ideaId}/mentor?task=${task.id}&action=tests`}>
+              <BotIcon /> Suggest tests
+            </Link>
+          </Button>
+        </div>
+      </div>
       <div className="flex items-center justify-between gap-2">
         <Button type="button" variant="ghost" onClick={() => setConfirmDelete(true)}>
           <Trash2Icon /> Delete task

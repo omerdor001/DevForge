@@ -23,10 +23,15 @@ public abstract class IntegrationTest {
     /** Shared fake OpenAI endpoint; one instance keeps the Spring context cacheable across classes. */
     protected static final FakeOpenAi OPENAI = new FakeOpenAi();
 
+    /** Shared fake GitHub API for the roadmap export. */
+    protected static final FakeGitHub GITHUB = new FakeGitHub();
+
     @DynamicPropertySource
     static void aiProperties(DynamicPropertyRegistry registry) {
         registry.add("devforge.ai.openai.base-url", OPENAI::baseUrl);
         registry.add("devforge.ai.openai.api-key", () -> "test-key");
+        registry.add("devforge.github.api-url", GITHUB::baseUrl);
+        registry.add("devforge.github.token", () -> "test-github-token");
     }
 
     @Value("${local.server.port}")

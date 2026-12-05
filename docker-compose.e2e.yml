@@ -1,0 +1,20 @@
+# End-to-end overlay: the full local stack with WireMock standing in for OpenAI.
+#   docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build --wait
+#   cd e2e && npm ci && npx playwright install chromium && npm test
+# Stubs live in e2e/wiremock (response bodies are generated from the backend's test fixtures).
+services:
+  wiremock:
+    image: wiremock/wiremock:3.9.1
+    command: ["--disable-banner", "--global-response-templating=false"]
+    volumes:
+      - ./e2e/wiremock:/home/wiremock:ro
+
+  backend:
+    environment:
+      OPENAI_BASE_URL: http://wiremock:8080/v1
+      OPENAI_API_KEY: e2e-fake-key
+      # Every test registers from the same IP.
+      RATE_LIMIT_REGISTER_PER_IP: 100
+    depends_on:
+      wiremock:
+        condition: service_started

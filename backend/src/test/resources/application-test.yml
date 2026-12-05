@@ -1,3 +1,13 @@
+spring:
+  jpa:
+    properties:
+      hibernate:
+        # QueryCountIT counts SQL statements per request (N+1 audit).
+        generate_statistics: true
+logging:
+  level:
+    # Statistics would otherwise log a summary for every session.
+    org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: WARN
 devforge:
   rate-limit:
     # All tests share 127.0.0.1, so IP limits are relaxed; per-email limits are tested explicitly.
@@ -16,3 +26,4 @@ devforge:
       daily-token-budget: 0
       roadmap-per-hour: 1000
       explore-per-hour: 1000
+      mentor-per-hour: 1000

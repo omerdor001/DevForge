@@ -1,6 +1,7 @@
-import { ApiError, apiRequest } from './client'
+import { ApiError, apiDownload, apiRequest } from './client'
 import type {
   ChangePasswordRequest,
+  GitHubExport,
   DeleteAccountRequest,
   DiscoveryHistoryItem,
   DiscoveryOptions,
@@ -16,8 +17,13 @@ import type {
   GenerateRoadmapRequest,
   LibraryOptions,
   LibrarySort,
+  MentorConversation,
+  MentorExchange,
+  MentorMessagePage,
   NewTaskRequest,
   LoginRequest,
+  PasswordResetConfirmRequest,
+  PasswordResetRequest,
   Me,
   Profile,
   ProfileOptions,
@@ -28,6 +34,7 @@ import type {
   Roadmap,
   RoadmapOptions,
   RoadmapVersion,
+  SendMessageRequest,
   RegisterRequest,
   SearchRequest,
   SavedProject,
@@ -36,6 +43,7 @@ import type {
   UpdateSettingsRequest,
   UpdateTaskRequest,
   VariantRequest,
+  VerifyEmailRequest,
   WizardConfig,
 } from './types'
 
@@ -95,6 +103,8 @@ export const queryKeys = {
   exploreOptions: ['explorations', 'options'] as const,
   exploration: (id: string) => ['explorations', 'byId', id] as const,
   ideaExplorations: (ideaId: string) => ['explorations', 'idea', ideaId] as const,
+  mentorConversations: (ideaId: string) => ['mentor', 'conversations', ideaId] as const,
+  mentorMessages: (conversationId: string) => ['mentor', 'messages', conversationId] as const,
 }
 
 export const authApi = {
@@ -102,9 +112,16 @@ export const authApi = {
   login: (body: LoginRequest) => apiRequest<Me>('/auth/login', { method: 'POST', body }),
   register: (body: RegisterRequest) => apiRequest<Me>('/auth/register', { method: 'POST', body }),
   logout: () => apiRequest<void>('/auth/logout', { method: 'POST' }),
+  verifyEmail: (body: VerifyEmailRequest) =>
+    apiRequest<void>('/auth/verify-email', { method: 'POST', body }),
+  requestPasswordReset: (body: PasswordResetRequest) =>
+    apiRequest<void>('/auth/password-reset', { method: 'POST', body }),
+  confirmPasswordReset: (body: PasswordResetConfirmRequest) =>
+    apiRequest<void>('/auth/password-reset/confirm', { method: 'POST', body }),
 }
 
 export const accountApi = {
+  resendVerification: () => apiRequest<void>('/me/verification-email', { method: 'POST' }),
   changePassword: (body: ChangePasswordRequest) =>
     apiRequest<void>('/me/password', { method: 'PUT', body }),
   deleteAccount: (body: DeleteAccountRequest) =>
@@ -217,6 +234,17 @@ export const roadmapApi = {
       `/roadmaps/${encodeURIComponent(roadmapId)}/phases/${encodeURIComponent(phaseId)}/order`,
       { method: 'PUT', body: { taskIds } },
     ),
+  exportMarkdown: (roadmapId: string) =>
+    apiDownload(
+      `/roadmaps/${encodeURIComponent(roadmapId)}/export/markdown`,
+      'text/markdown',
+      'roadmap.md',
+    ),
+  exportToGitHub: (roadmapId: string, repository: string) =>
+    apiRequest<GitHubExport>(`/roadmaps/${encodeURIComponent(roadmapId)}/export/github`, {
+      method: 'POST',
+      body: { repository },
+    }),
 }
 
 export const exploreApi = {
@@ -245,5 +273,31 @@ export const exploreApi = {
     apiRequest<DiscoveryRequest>(
       `/explorations/${encodeURIComponent(explorationId)}/stacks/${encodeURIComponent(stackKey)}/adopt`,
       { method: 'POST' },
+    ),
+}
+
+export const mentorApi = {
+  list: (ideaId: string, signal?: AbortSignal) =>
+    apiRequest<MentorConversation[]>(`/ideas/${encodeURIComponent(ideaId)}/mentor/conversations`, {
+      signal,
+    }),
+  create: (ideaId: string, title?: string) =>
+    apiRequest<MentorConversation>(`/ideas/${encodeURIComponent(ideaId)}/mentor/conversations`, {
+      method: 'POST',
+      body: title ? { title } : {},
+    }),
+  delete: (conversationId: string) =>
+    apiRequest<void>(`/mentor/conversations/${encodeURIComponent(conversationId)}`, {
+      method: 'DELETE',
+    }),
+  messages: (conversationId: string, before?: number, signal?: AbortSignal) =>
+    apiRequest<MentorMessagePage>(
+      `/mentor/conversations/${encodeURIComponent(conversationId)}/messages${toQueryString({ before, size: 30 })}`,
+      { signal },
+    ),
+  send: (conversationId: string, body: SendMessageRequest) =>
+    apiRequest<MentorExchange>(
+      `/mentor/conversations/${encodeURIComponent(conversationId)}/messages`,
+      { method: 'POST', body },
     ),
 }

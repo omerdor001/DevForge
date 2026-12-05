@@ -130,6 +130,11 @@ public class RoadmapService {
                 .orElseThrow(() -> ApiException.notFound("Roadmap")));
     }
 
+    /** The idea's current roadmap, if one has succeeded (used as mentor context). */
+    public java.util.Optional<RoadmapView> findCurrent(UUID userId, UUID ideaId) {
+        return roadmaps.findByIdeaIdAndUserIdAndCurrentTrue(ideaId, userId).map(reader::read);
+    }
+
     /** All versions of the idea's roadmap, newest first (including running and failed ones). */
     public List<RoadmapVersionView> versions(UUID userId, UUID ideaId) {
         if (ideaService.find(userId, ideaId).isEmpty()) {

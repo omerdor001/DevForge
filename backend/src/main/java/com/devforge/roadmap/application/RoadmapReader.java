@@ -1,5 +1,7 @@
 package com.devforge.roadmap.application;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -18,6 +20,7 @@ import com.devforge.roadmap.application.RoadmapViews.RoadmapView;
 import com.devforge.roadmap.application.RoadmapViews.TaskView;
 import com.devforge.roadmap.domain.ProjectRoadmap;
 import com.devforge.roadmap.domain.RoadmapPhase;
+import com.devforge.roadmap.domain.RoadmapStatus;
 import com.devforge.roadmap.domain.RoadmapTask;
 import com.devforge.roadmap.infra.RoadmapPhaseRepository;
 import com.devforge.roadmap.infra.RoadmapTaskRepository;
@@ -43,11 +46,14 @@ public class RoadmapReader {
     private final RoadmapPhaseRepository phases;
     private final RoadmapTaskRepository tasks;
     private final JsonMapper jsonMapper;
+    private final Clock clock;
 
-    public RoadmapReader(RoadmapPhaseRepository phases, RoadmapTaskRepository tasks, JsonMapper jsonMapper) {
+    public RoadmapReader(RoadmapPhaseRepository phases, RoadmapTaskRepository tasks, JsonMapper jsonMapper,
+            Clock clock) {
         this.phases = phases;
         this.tasks = tasks;
         this.jsonMapper = jsonMapper;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
@@ -74,7 +80,10 @@ public class RoadmapReader {
                 phaseViews, Progress.of(all), roadmap.getErrorCode(),
                 roadmap.getErrorCode() == null ? null
                         : ERROR_MESSAGES.getOrDefault(roadmap.getErrorCode(), "Something went wrong. Please try again."),
-                roadmap.getCreatedAt(), roadmap.getCompletedAt());
+                roadmap.getCreatedAt(), roadmap.getCompletedAt(),
+                roadmap.getStatus() == RoadmapStatus.SUCCEEDED
+                        ? RoadmapSchedule.of(phaseViews, roadmap.getHoursPerWeek(), LocalDate.now(clock))
+                        : null);
     }
 
     TaskView toView(RoadmapTask t) {
