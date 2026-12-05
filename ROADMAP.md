@@ -223,12 +223,12 @@ Tests
 - [x] Performance: N+1 audit (`QueryCountIT`, Hibernate statistics), route code-splitting (entry chunk 1,016 kB → 538 kB), gzip bundle budget in CI
 - [ ] Performance: indexes checked with `EXPLAIN` on production-sized data
 - [x] Observability: Actuator liveness/readiness, Micrometer AI metrics (latency, tokens, estimated cost by operation, model and outcome), opt-in Prometheus endpoint
-- [ ] Email: verification and password reset through a pluggable mail sender (SMTP config)
+- [x] Email: verification and password reset through a pluggable mail sender (SMTP when `SMTP_HOST` is set, log fallback in development); hashed single-use tokens, no account enumeration, reset signs out every session; SPA pages for verify, forgot and reset plus an unverified-address banner
 - [x] CI/CD: CI on every branch; release workflow pushes images to GHCR and creates a GitHub release on `v*` tags; Flyway runs at startup with a documented backup-and-restore rollback
 - [x] `docker-compose.prod.yml`, `application-prod.yml`, [deployment guide](docs/deployment.md) (TLS via Caddy or nginx, Postgres backups and restore, upgrades, operations)
 - [x] Housekeeping job: unused custom technologies daily; unsaved ideas after `UNSAVED_IDEA_RETENTION` (off by default until the retention question in PLAN §10 is decided); expired sessions by Spring Session's own cleanup
 
-**Status: in progress.** Remaining: email flows, Playwright smoke suite, `EXPLAIN` review, and the owner actions in the security checklist.
+**Status: in progress.** Remaining: Playwright smoke suite, `EXPLAIN` review, and the owner actions in the security checklist (including an SMTP provider).
 
 **Exit:** tagged release `v1.0.0` deployable from the docs alone. Security checklist signed off.
 

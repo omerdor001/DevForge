@@ -17,6 +17,7 @@ export const testUser: Me = {
   email: 'ada@example.com',
   displayName: 'Ada Lovelace',
   onboardingCompleted: true,
+  emailVerified: true,
 }
 
 export function problem(status: number, code: string, detail: string, extra: object = {}) {

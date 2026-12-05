@@ -115,5 +115,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   if (response.status === 204 || response.headers.get('Content-Length') === '0') {
     return undefined as T
   }
-  return (await response.json()) as T
+  // 202 Accepted (e.g. password reset) carries no body, and chunked responses have no length.
+  const text = await response.text()
+  return (text ? JSON.parse(text) : undefined) as T
 }

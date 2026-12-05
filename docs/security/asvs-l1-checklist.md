@@ -17,7 +17,7 @@ Legend: ✅ met · ⚠️ partly met / owner action · ➖ not applicable
 | Generic error for bad credentials (2.2.x, user enumeration) | ✅ | `BAD_CREDENTIALS` for unknown email and wrong password alike, `AuthFlowIT` |
 | Password change needs the current password (2.1.6) | ✅ | `PUT /me/password`, `AccountSecurityIT` |
 | Account deletion needs the password and removes all data (privacy) | ✅ | `DELETE /me`, `AccountSecurityIT` |
-| Email verification and password reset (2.5) | ⚠️ | Not built yet (planned in Milestone 8). Until then there is no self-service recovery. **Owner:** confirm the SMTP provider. |
+| Email verification and password reset (2.5) | ✅ | 256-bit random, single-use tokens; only their SHA-256 hash is stored (`account_tokens`). Verify links last 48 h, reset links 30 min; a new link replaces older ones. Reset requests answer 202 for any address (no enumeration) and are limited per IP and per address (3/h). A reset signs out every session. Links are never logged in prod. `AccountEmailIT`. **Owner:** configure an SMTP provider (`docs/deployment.md`, section 3). |
 | No default accounts or credentials (2.5.x / 14.1) | ✅ | None exist; prod refuses to start without DB credentials |
 
 ## 2. Session management (V3)
@@ -116,7 +116,7 @@ Open owner actions before `v1.0.0`:
 1. Enable Dependabot alerts, secret scanning and push protection on GitHub.
 2. Decide on a breached-password check (optional at L1 with the current deny-list).
 3. Configure TLS and HSTS on the server (`docs/deployment.md`, section 5).
-4. Email verification and password reset (being built in Milestone 8; needs SMTP details).
+4. Configure an SMTP provider for verification and password-reset email (`docs/deployment.md`, section 3).
 
 | Role | Name | Date | Decision |
 |---|---|---|---|

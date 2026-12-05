@@ -36,6 +36,14 @@ services:
       AI_DAILY_TOKEN_BUDGET: ${AI_DAILY_TOKEN_BUDGET:-300000}
       UNSAVED_IDEA_RETENTION: ${UNSAVED_IDEA_RETENTION:-0s}
       ACTUATOR_EXPOSURE: ${ACTUATOR_EXPOSURE:-health,info}
+      # Email links point here; it must be the public HTTPS URL users open.
+      APP_BASE_URL: ${APP_BASE_URL:?set APP_BASE_URL}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      MAIL_FROM: ${MAIL_FROM:?set MAIL_FROM}
     depends_on:
       postgres:
         condition: service_healthy

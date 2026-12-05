@@ -24,10 +24,23 @@ public final class AuthDtos {
             @NotBlank @Size(max = 128) String password) {
     }
 
-    public record MeResponse(UUID id, String email, String displayName, boolean onboardingCompleted) {
+    public record MeResponse(UUID id, String email, String displayName, boolean onboardingCompleted,
+            boolean emailVerified) {
 
         static MeResponse from(AccountView view) {
-            return new MeResponse(view.id(), view.email(), view.displayName(), view.onboardingCompleted());
+            return new MeResponse(view.id(), view.email(), view.displayName(), view.onboardingCompleted(),
+                    view.emailVerified());
         }
+    }
+
+    public record VerifyEmailRequest(@NotBlank @Size(max = 100) String token) {
+    }
+
+    public record PasswordResetRequest(@NotBlank @Size(max = 254) String email) {
+    }
+
+    public record PasswordResetConfirmRequest(
+            @NotBlank @Size(max = 100) String token,
+            @NotBlank @Size(max = 128) String newPassword) {
     }
 }

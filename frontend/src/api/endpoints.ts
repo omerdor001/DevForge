@@ -21,6 +21,8 @@ import type {
   MentorMessagePage,
   NewTaskRequest,
   LoginRequest,
+  PasswordResetConfirmRequest,
+  PasswordResetRequest,
   Me,
   Profile,
   ProfileOptions,
@@ -40,6 +42,7 @@ import type {
   UpdateSettingsRequest,
   UpdateTaskRequest,
   VariantRequest,
+  VerifyEmailRequest,
   WizardConfig,
 } from './types'
 
@@ -108,9 +111,16 @@ export const authApi = {
   login: (body: LoginRequest) => apiRequest<Me>('/auth/login', { method: 'POST', body }),
   register: (body: RegisterRequest) => apiRequest<Me>('/auth/register', { method: 'POST', body }),
   logout: () => apiRequest<void>('/auth/logout', { method: 'POST' }),
+  verifyEmail: (body: VerifyEmailRequest) =>
+    apiRequest<void>('/auth/verify-email', { method: 'POST', body }),
+  requestPasswordReset: (body: PasswordResetRequest) =>
+    apiRequest<void>('/auth/password-reset', { method: 'POST', body }),
+  confirmPasswordReset: (body: PasswordResetConfirmRequest) =>
+    apiRequest<void>('/auth/password-reset/confirm', { method: 'POST', body }),
 }
 
 export const accountApi = {
+  resendVerification: () => apiRequest<void>('/me/verification-email', { method: 'POST' }),
   changePassword: (body: ChangePasswordRequest) =>
     apiRequest<void>('/me/password', { method: 'PUT', body }),
   deleteAccount: (body: DeleteAccountRequest) =>

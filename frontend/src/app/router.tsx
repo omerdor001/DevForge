@@ -31,7 +31,26 @@ export const routes: RouteObject[] = [
               Component: (await import('@/features/auth/RegisterPage')).RegisterPage,
             })),
           },
+          {
+            path: '/forgot-password',
+            ...page(async () => ({
+              Component: (await import('@/features/auth/ForgotPasswordPage')).ForgotPasswordPage,
+            })),
+          },
         ],
+      },
+      // Email links: they work whether or not the browser that opens them is signed in.
+      {
+        path: '/verify-email',
+        ...page(async () => ({
+          Component: (await import('@/features/auth/VerifyEmailPage')).VerifyEmailPage,
+        })),
+      },
+      {
+        path: '/reset-password',
+        ...page(async () => ({
+          Component: (await import('@/features/auth/ResetPasswordPage')).ResetPasswordPage,
+        })),
       },
       {
         element: <RequireAuth />,

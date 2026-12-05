@@ -30,6 +30,12 @@ DEVFORGE_VERSION=1.0.0          # a released tag without the "v"
 DB_USERNAME=devforge
 DB_PASSWORD=<long random value>   # e.g. openssl rand -base64 32
 OPENAI_API_KEY=sk-...           # leave empty to run without AI features
+APP_BASE_URL=https://devforge.example.com   # public URL; used in email links
+MAIL_FROM=DevForge <no-reply@devforge.example.com>
+SMTP_HOST=smtp.example.com      # any SMTP relay (Postmark, SES, Mailgun, your provider)
+SMTP_PORT=587                   # STARTTLS; set SMTP_STARTTLS=false only for a local relay
+SMTP_USERNAME=<smtp user>
+SMTP_PASSWORD=<smtp password>
 # Optional:
 # AI_DAILY_TOKEN_BUDGET=300000
 # AI_DISCOVERY_PER_HOUR=15  AI_ROADMAP_PER_HOUR=10  AI_EXPLORE_PER_HOUR=10  AI_MENTOR_PER_HOUR=60
@@ -40,6 +46,11 @@ OPENAI_API_KEY=sk-...           # leave empty to run without AI features
 The README's "Configuration" table lists every variable. The `prod` profile, which the Compose file
 enables, refuses to start without database credentials, marks the session cookie `Secure`, trusts
 `X-Forwarded-*` headers from the proxy chain, disables Swagger and logs structured JSON (ECS).
+
+Without `SMTP_HOST` the app still runs, but verification and password-reset emails are not sent
+(the `prod` profile never writes their links to the log), so users cannot recover a forgotten
+password. Send failures are logged at ERROR by `AccountEmailService`; they do not affect
+`/actuator/health`.
 
 Copy `docker-compose.prod.yml` next to the `.env` file.
 

@@ -41,6 +41,9 @@ public class User {
     @Column(name = "onboarding_completed", nullable = false)
     private boolean onboardingCompleted;
 
+    @Column(name = "email_verified_at")
+    private Instant emailVerifiedAt;
+
     @Version
     private Long version;
 
@@ -67,6 +70,17 @@ public class User {
 
     public static String normalizeEmail(String email) {
         return email == null ? null : email.strip().toLowerCase(Locale.ROOT);
+    }
+
+    /** Records that the user proved they control the address (verification or reset link). */
+    public void markEmailVerified(Instant now) {
+        if (emailVerifiedAt == null) {
+            this.emailVerifiedAt = now;
+        }
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerifiedAt != null;
     }
 
     public void completeOnboarding() {

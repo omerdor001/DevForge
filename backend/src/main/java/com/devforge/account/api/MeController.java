@@ -1,17 +1,23 @@
 package com.devforge.account.api;
 
+import java.time.Duration;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.logout.CookieClearingLogoutHandler;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.devforge.account.api.AuthDtos.MeResponse;
+import com.devforge.account.application.AccountEmailService;
 import com.devforge.account.application.AccountService;
 import com.devforge.common.ratelimit.RateLimiter;
 import com.devforge.common.security.AuthenticatedUser;
@@ -34,14 +40,29 @@ public class MeController {
     /** Password re-verification attempts per user per minute. */
     private static final int PASSWORD_CHECKS_PER_MINUTE = 5;
 
+    /** Verification emails a user can request per hour. */
+    static final int VERIFICATION_EMAILS_PER_HOUR = 3;
+
     private final AccountService accountService;
+    private final AccountEmailService accountEmailService;
     private final SessionRevoker sessionRevoker;
     private final RateLimiter rateLimiter;
 
-    public MeController(AccountService accountService, SessionRevoker sessionRevoker, RateLimiter rateLimiter) {
+    public MeController(AccountService accountService, AccountEmailService accountEmailService,
+            SessionRevoker sessionRevoker, RateLimiter rateLimiter) {
         this.accountService = accountService;
+        this.accountEmailService = accountEmailService;
         this.sessionRevoker = sessionRevoker;
         this.rateLimiter = rateLimiter;
+    }
+
+    @PostMapping("/verification-email")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @Operation(summary = "Send a new verification email", description = "Does nothing if the address is "
+            + "already verified. Earlier links stop working.")
+    public void resendVerification(@AuthenticationPrincipal AuthenticatedUser user) {
+        rateLimiter.consume("verify-email", user.id().toString(), VERIFICATION_EMAILS_PER_HOUR, Duration.ofHours(1));
+        accountEmailService.sendVerification(user.id());
     }
 
     public record ChangePasswordRequest(

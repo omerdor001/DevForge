@@ -86,7 +86,10 @@ docker compose up -d postgres
 cd backend
 ./mvnw spring-boot:run            # Windows: mvnw.cmd spring-boot:run
 
-# SPA on http://localhost:5173 (Vite proxies /api to :8080)
+# Email links (verification, password reset) are printed in this log while SMTP_HOST is unset.
+# Start with APP_BASE_URL=http://localhost:5173 so they open the dev server.
+
+# SPA on http://localhost:5173 (Vite proxies /api to :8080; set VITE_API_PROXY_TARGET to change)
 cd frontend
 npm install
 npm run dev
@@ -159,6 +162,11 @@ Swagger (unless `OPENAPI_ENABLED=true`) and logs in structured JSON (ECS).
 | `AI_MENTOR_PER_HOUR` | `60` | Mentor questions per user per hour |
 | `UNSAVED_IDEA_RETENTION` | `0s` (keep) | Delete ideas nobody saved after this long, e.g. `30d`. Ideas with a roadmap or mentor conversation are never deleted. |
 | `HOUSEKEEPING_ENABLED` / `HOUSEKEEPING_CRON` | `true` / `0 30 3 * * *` | Daily clean-up of old unsaved ideas (if a retention is set) and unused custom technologies |
+| `APP_BASE_URL` | `http://localhost:3000` | Public URL of the app, used in email links (required in prod; `http://localhost:5173` with the Vite dev server) |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USERNAME` / `SMTP_PASSWORD` | empty / `587` | SMTP relay for verification and password-reset email. Without a host, emails are written to the log in development and dropped in prod. |
+| `SMTP_AUTH` / `SMTP_STARTTLS` | `true` / `true` | SMTP authentication and STARTTLS |
+| `MAIL_FROM` | `DevForge <no-reply@localhost>` | Sender address (required in prod) |
+| `MAIL_HEALTH_ENABLED` | `false` | Include the SMTP check in `/actuator/health` |
 | `ACTUATOR_EXPOSURE` | `health,info` | Actuator endpoints to expose; add `prometheus` for metrics (never route `/actuator` publicly) |
 
 ## API (v1)
@@ -173,6 +181,10 @@ validation errors add `errors: [{field, message}]`. State-changing requests must
 | POST | `/auth/register` | Create an account and start a session (201) |
 | POST | `/auth/login` | Start a session (rate limited) |
 | POST | `/auth/logout` | End the session (204) |
+| POST | `/auth/verify-email` | `{token}` from the verification email (204; 400 `TOKEN_INVALID`) |
+| POST | `/auth/password-reset` | `{email}`; emails a reset link. Always 202 (no account enumeration) |
+| POST | `/auth/password-reset/confirm` | `{token, newPassword}`; signs out every session (204; 400 `TOKEN_INVALID`) |
+| POST | `/me/verification-email` | Send a new verification link (202, 3 per hour) |
 | GET | `/me` | The current user |
 | GET / PUT | `/settings` | Theme and default discovery mode |
 | PUT | `/me/password` | Change password (needs the current one); signs out other sessions (204) |

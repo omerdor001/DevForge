@@ -416,6 +416,19 @@
         }
       }
     },
+    "/api/v1/me/verification-email" : {
+      "post" : {
+        "tags" : [ "Account" ],
+        "summary" : "Send a new verification email",
+        "description" : "Does nothing if the address is already verified. Earlier links stop working.",
+        "operationId" : "resendVerification",
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        }
+      }
+    },
     "/api/v1/ideas/{id}/variants" : {
       "post" : {
         "tags" : [ "Ideas" ],
@@ -836,6 +849,29 @@
         }
       }
     },
+    "/api/v1/auth/verify-email" : {
+      "post" : {
+        "tags" : [ "Auth" ],
+        "summary" : "Confirm an email address with the token from the verification email",
+        "description" : "400 TOKEN_INVALID if the link is unknown, used or expired. Works signed in or not.",
+        "operationId" : "verifyEmail",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VerifyEmailRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/auth/register" : {
       "post" : {
         "tags" : [ "Auth" ],
@@ -861,6 +897,52 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/password-reset" : {
+      "post" : {
+        "tags" : [ "Auth" ],
+        "summary" : "Email a password-reset link",
+        "description" : "Always 202, whether or not the address has an account, so it cannot be used to find accounts.",
+        "operationId" : "requestPasswordReset",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasswordResetRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/password-reset/confirm" : {
+      "post" : {
+        "tags" : [ "Auth" ],
+        "summary" : "Set a new password with the token from the reset email",
+        "description" : "Signs out every session of the account. 400 TOKEN_INVALID for unknown, used or expired links.",
+        "operationId" : "confirmPasswordReset",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasswordResetConfirmRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
           }
         }
       }
@@ -3156,6 +3238,17 @@
         },
         "required" : [ "instruction" ]
       },
+      "VerifyEmailRequest" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "token" ]
+      },
       "RegisterRequest" : {
         "type" : "object",
         "properties" : {
@@ -3193,9 +3286,39 @@
           },
           "onboardingCompleted" : {
             "type" : "boolean"
+          },
+          "emailVerified" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "displayName", "email", "id", "onboardingCompleted" ]
+        "required" : [ "displayName", "email", "emailVerified", "id", "onboardingCompleted" ]
+      },
+      "PasswordResetRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "maxLength" : 254,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "email" ]
+      },
+      "PasswordResetConfirmRequest" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "newPassword" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "newPassword", "token" ]
       },
       "LoginRequest" : {
         "type" : "object",
