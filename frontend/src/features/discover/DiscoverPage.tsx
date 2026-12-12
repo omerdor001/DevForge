@@ -1,4 +1,5 @@
 import { SearchIcon, WandSparklesIcon } from 'lucide-react'
+import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import { ApiError } from '@/api/client'
@@ -10,6 +11,7 @@ import { Card } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useSettings } from '@/features/settings/useSettings'
 
+import { GeneratingDialog } from './GeneratingDialog'
 import { GeneratorWizard } from './generate/GeneratorWizard'
 import { HistoryDrawer } from './history/HistoryDrawer'
 import { DiscoveryResults } from './results/DiscoveryResults'
@@ -50,9 +52,19 @@ export function DiscoverPage() {
       ? (params.get('mode') as Mode)
       : defaultMode
 
-  const start = useStartDiscovery((started: DiscoveryRequest) =>
-    setParams({ mode, request: started.id }),
-  )
+  // The pop-up shows while a job is being sent or is running; dismissing hides it for that job.
+  const [dismissed, setDismissed] = useState<string | null>(null)
+  const start = useStartDiscovery((started: DiscoveryRequest) => {
+    // Dismissed while sending: keep it hidden for the job that was just started.
+    setDismissed((d) => (d === 'sending' ? started.id : d))
+    setParams({ mode, request: started.id })
+  })
+  const working =
+    start.isPending ||
+    request.data?.status === 'PENDING' ||
+    request.data?.status === 'RUNNING'
+  const jobKey = start.isPending ? 'sending' : (requestId ?? 'none')
+  const showGenerating = working && dismissed !== jobKey
 
   const header = (
     <PageHeader
@@ -91,6 +103,7 @@ export function DiscoverPage() {
   return (
     <div className="grid gap-8">
       {header}
+      <GeneratingDialog open={showGenerating} onDismiss={() => setDismissed(jobKey)} />
 
       <Tabs
         value={mode}

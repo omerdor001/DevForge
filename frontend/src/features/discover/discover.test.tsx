@@ -38,8 +38,12 @@ describe('discover: search mode', () => {
 
     expect(await screen.findByText('Generating project ideas…')).toBeInTheDocument()
     expect(
+      await screen.findByRole('dialog', { name: 'AI is generating your project ideas' }),
+    ).toBeInTheDocument()
+    expect(
       await screen.findByRole('heading', { name: 'Flaky Test Detective' }, { timeout: 4000 }),
     ).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(bodies).toEqual([{ query: 'A developer tool for CI' }])
     expect(router.state.location.search).toContain(`request=${REQUEST_ID}`)
     expect(screen.getByText('Interpreted as:')).toBeInTheDocument()
@@ -178,6 +182,27 @@ describe('discover: search mode', () => {
       ),
     )
     expect(await screen.findByText('Generating project ideas…')).toBeInTheDocument()
+  })
+})
+
+describe('discover: generating pop-up', () => {
+  it('can be dismissed while the job keeps running', async () => {
+    const user = userEvent.setup()
+    signIn()
+    server.use(
+      http.get(`/api/v1/discovery/requests/${REQUEST_ID}`, () =>
+        HttpResponse.json(discoveryRequest({ status: 'RUNNING', ideas: [] })),
+      ),
+    )
+    renderApp(`/discover?request=${REQUEST_ID}`)
+
+    const dialog = await screen.findByRole('dialog', {
+      name: 'AI is generating your project ideas',
+    })
+    await user.click(within(dialog).getByRole('button', { name: 'Keep browsing' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByText('Generating project ideas…')).toBeInTheDocument()
   })
 })
 
