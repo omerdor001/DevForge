@@ -7,13 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
  * Pop-up shown while the AI works on a search, generation or refinement.
  * Closing it only hides the pop-up: the job keeps running and results appear on the page.
  */
-export function GeneratingDialog({
-  open,
-  onDismiss,
-}: {
-  open: boolean
-  onDismiss: () => void
-}) {
+export function GeneratingDialog({ open, onDismiss }: { open: boolean; onDismiss: () => void }) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onDismiss()}>
       <DialogContent className="justify-items-center text-center">

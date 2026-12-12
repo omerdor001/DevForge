@@ -60,9 +60,7 @@ export function DiscoverPage() {
     setParams({ mode, request: started.id })
   })
   const working =
-    start.isPending ||
-    request.data?.status === 'PENDING' ||
-    request.data?.status === 'RUNNING'
+    start.isPending || request.data?.status === 'PENDING' || request.data?.status === 'RUNNING'
   const jobKey = start.isPending ? 'sending' : (requestId ?? 'none')
   const showGenerating = working && dismissed !== jobKey
 
