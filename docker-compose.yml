@@ -32,6 +32,8 @@ services:
       ALLOWED_ORIGINS: ""
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5-mini}
+      OPENAI_FAST_MODEL: ${OPENAI_FAST_MODEL:-gpt-5-nano}
+      OPENAI_REASONING_EFFORT: ${OPENAI_REASONING_EFFORT:-low}
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
       # Email: without SMTP_HOST, verification and reset links are written to the backend log.
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
