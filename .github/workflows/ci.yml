@@ -72,7 +72,7 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -107,7 +107,7 @@ jobs:
       # Building the images here also covers what the former "Docker images build" job checked.
       - name: Start the stack
         run: $COMPOSE up -d --build --wait --wait-timeout 300
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
