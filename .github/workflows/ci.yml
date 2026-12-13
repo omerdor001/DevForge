@@ -51,12 +51,12 @@ jobs:
                 backend/target/site/jacoco/jacoco.csv | sort
             } >> "$GITHUB_STEP_SUMMARY"
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: backend-coverage
           path: backend/target/site/jacoco
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: backend-test-reports
@@ -126,7 +126,7 @@ jobs:
       - name: Stack logs
         if: failure()
         run: $COMPOSE logs --no-color > compose.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: e2e-report
