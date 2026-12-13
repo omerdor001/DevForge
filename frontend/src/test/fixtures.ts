@@ -298,6 +298,7 @@ export const roadmapOptions: RoadmapOptions = {
     opt('ONE_MONTH', '1 month'),
   ],
   defaultHoursPerWeek: 10,
+  githubExportEnabled: true,
 }
 
 export const ROADMAP_ID = 'dddddddd-dddd-dddd-dddd-dddddddddddd'
@@ -383,6 +384,24 @@ export function roadmap(overrides: Partial<Roadmap> = {}): Roadmap {
     errorMessage: null,
     createdAt: '2026-12-01T10:00:00Z',
     completedAt: '2026-12-01T10:01:00Z',
+    // 5 h tasks at 10 h/week, from 2026-12-07.
+    schedule: {
+      startsOn: '2026-12-07',
+      finish: '2026-12-28',
+      remainingHours: 30,
+      phases: phases.map((p, i) => ({
+        phaseId: p.id,
+        finish: ['2026-12-14', '2026-12-18', '2026-12-21', '2026-12-25', '2026-12-28'][i] ?? null,
+      })),
+      tasks: [
+        ['t-stories', '2026-12-11'],
+        ['t-scope', '2026-12-14'],
+        ['t-design', '2026-12-18'],
+        ['t-development', '2026-12-21'],
+        ['t-testing', '2026-12-25'],
+        ['t-deployment', '2026-12-28'],
+      ].map(([taskId, finish]) => ({ taskId: taskId!, finish: finish! })),
+    },
     ...overrides,
   }
 }

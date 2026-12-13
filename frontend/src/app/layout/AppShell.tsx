@@ -4,6 +4,7 @@ import { NavLink, Outlet } from 'react-router'
 
 import { CompareTray } from '@/features/explore/CompareTray'
 import { useCompareTray } from '@/features/explore/compareStore'
+import { VerifyEmailBanner } from '@/features/auth/VerifyEmailBanner'
 
 import { Logo } from '@/components/common/Logo'
 import { Button } from '@/components/ui/button'
@@ -113,6 +114,7 @@ export function AppShell() {
             compareItems.length > 0 && 'pb-28 sm:pb-28 lg:pb-28',
           )}
         >
+          <VerifyEmailBanner />
           <Outlet />
         </main>
         <CompareTray />

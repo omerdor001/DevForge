@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import {
   ArrowLeftIcon,
+  BotIcon,
   ClockIcon,
   CopyPlusIcon,
   GitForkIcon,
@@ -324,6 +325,11 @@ function IdeaActions({ idea }: { idea: IdeaDetail }) {
       <SaveButton idea={s} saveLabel="Save project" />
       <FavoriteButton idea={s} />
       {s.saved && <StatusSelect ideaId={s.id} status={s.saved.status} />}
+      <Button asChild variant="outline">
+        <Link to={`/ideas/${s.id}/mentor`}>
+          <BotIcon /> Mentor
+        </Link>
+      </Button>
       <Button variant="outline" onClick={() => setVariantsOpen(true)}>
         <CopyPlusIcon /> Generate alternative versions
       </Button>

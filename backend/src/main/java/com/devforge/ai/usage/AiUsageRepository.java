@@ -13,6 +13,4 @@ public interface AiUsageRepository extends JpaRepository<AiUsage, UUID> {
             select coalesce(sum(u.inputTokens + u.outputTokens), 0) from AiUsage u
             where u.userId = :userId and u.createdAt >= :since""")
     long sumTokensSince(@Param("userId") UUID userId, @Param("since") Instant since);
-
-    long countByReferenceId(UUID referenceId);
 }

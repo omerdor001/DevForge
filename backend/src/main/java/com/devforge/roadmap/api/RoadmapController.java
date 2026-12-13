@@ -1,9 +1,13 @@
 package com.devforge.roadmap.api;
 
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,12 +24,16 @@ import com.devforge.common.domain.ProjectDuration;
 import com.devforge.common.security.AuthenticatedUser;
 import com.devforge.profile.api.ProfileDtos.OptionResponse;
 import com.devforge.roadmap.api.RoadmapDtos.GenerateRoadmapRequest;
+import com.devforge.roadmap.api.RoadmapDtos.GitHubExportRequest;
+import com.devforge.roadmap.api.RoadmapDtos.GitHubExportResponse;
 import com.devforge.roadmap.api.RoadmapDtos.NewTaskRequest;
 import com.devforge.roadmap.api.RoadmapDtos.ReorderRequest;
 import com.devforge.roadmap.api.RoadmapDtos.RoadmapOptionsResponse;
 import com.devforge.roadmap.api.RoadmapDtos.RoadmapResponse;
 import com.devforge.roadmap.api.RoadmapDtos.RoadmapVersionResponse;
 import com.devforge.roadmap.api.RoadmapDtos.UpdateTaskRequest;
+import com.devforge.roadmap.application.RoadmapExportService;
+import com.devforge.roadmap.application.RoadmapExportService.MarkdownExport;
 import com.devforge.roadmap.application.RoadmapService;
 import com.devforge.roadmap.application.RoadmapTaskService;
 import com.devforge.roadmap.application.RoadmapViews.GenerateCommand;
@@ -48,10 +56,13 @@ public class RoadmapController {
 
     private final RoadmapService roadmapService;
     private final RoadmapTaskService taskService;
+    private final RoadmapExportService exportService;
 
-    public RoadmapController(RoadmapService roadmapService, RoadmapTaskService taskService) {
+    public RoadmapController(RoadmapService roadmapService, RoadmapTaskService taskService,
+            RoadmapExportService exportService) {
         this.roadmapService = roadmapService;
         this.taskService = taskService;
+        this.exportService = exportService;
     }
 
     @PostMapping("/ideas/{ideaId}/roadmaps")
@@ -88,7 +99,32 @@ public class RoadmapController {
                 OptionResponse.of(TaskStatus.class),
                 OptionResponse.of(TaskScope.class),
                 OptionResponse.of(ProjectDuration.class),
-                RoadmapBudget.DEFAULT_HOURS_PER_WEEK);
+                RoadmapBudget.DEFAULT_HOURS_PER_WEEK,
+                exportService.gitHubConfigured());
+    }
+
+    @GetMapping(value = "/roadmaps/{roadmapId}/export/markdown", produces = "text/markdown")
+    @Operation(summary = "Download the roadmap as a Markdown checklist",
+            description = "Includes progress, the calendar estimate, dependencies and acceptance criteria.")
+    public ResponseEntity<String> exportMarkdown(@AuthenticationPrincipal AuthenticatedUser user,
+            @PathVariable UUID roadmapId) {
+        MarkdownExport export = exportService.markdown(user.id(), roadmapId);
+        return ResponseEntity.ok()
+                .contentType(new MediaType("text", "markdown", StandardCharsets.UTF_8))
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(export.filename()).build().toString())
+                .body(export.content());
+    }
+
+    @PostMapping("/roadmaps/{roadmapId}/export/github")
+    @Operation(summary = "Create a GitHub issue for every open task",
+            description = "Tasks that already have an issue in the repository are skipped, so it can be run "
+                    + "again after adding tasks or after a failure. 503 GITHUB_NOT_CONFIGURED without "
+                    + "GITHUB_TOKEN; 502 GITHUB_EXPORT_FAILED when GitHub refuses (the message says why). "
+                    + "10 exports per hour.")
+    public GitHubExportResponse exportGitHub(@AuthenticationPrincipal AuthenticatedUser user,
+            @PathVariable UUID roadmapId, @Valid @RequestBody GitHubExportRequest body) {
+        return GitHubExportResponse.from(exportService.toGitHub(user.id(), roadmapId, body.repository()));
     }
 
     @GetMapping("/roadmaps/{roadmapId}")

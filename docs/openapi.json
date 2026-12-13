@@ -322,6 +322,45 @@
         }
       }
     },
+    "/api/v1/roadmaps/{roadmapId}/export/github" : {
+      "post" : {
+        "tags" : [ "Roadmaps" ],
+        "summary" : "Create a GitHub issue for every open task",
+        "description" : "Tasks that already have an issue in the repository are skipped, so it can be run again after adding tasks or after a failure. 503 GITHUB_NOT_CONFIGURED without GITHUB_TOKEN; 502 GITHUB_EXPORT_FAILED when GitHub refuses (the message says why). 10 exports per hour.",
+        "operationId" : "exportGitHub",
+        "parameters" : [ {
+          "name" : "roadmapId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GitHubExportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GitHubExportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/profile/skip-onboarding" : {
       "post" : {
         "tags" : [ "Profile" ],
@@ -330,6 +369,101 @@
         "responses" : {
           "200" : {
             "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/mentor/conversations/{conversationId}/messages" : {
+      "get" : {
+        "tags" : [ "Mentor" ],
+        "summary" : "Messages, newest page first (cursor: before = a message seq)",
+        "operationId" : "messages",
+        "parameters" : [ {
+          "name" : "conversationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "before",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 30
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MessagePageResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Mentor" ],
+        "summary" : "Ask the mentor",
+        "description" : "Synchronous: returns the stored question and answer. Rate limited; content at most 8000 characters. 409 CONFLICT_VERSION if another message was sent to the conversation meanwhile.",
+        "operationId" : "send",
+        "parameters" : [ {
+          "name" : "conversationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SendMessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExchangeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/verification-email" : {
+      "post" : {
+        "tags" : [ "Account" ],
+        "summary" : "Send a new verification email",
+        "description" : "Does nothing if the address is already verified. Earlier links stop working.",
+        "operationId" : "resendVerification",
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
           }
         }
       }
@@ -470,6 +604,72 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/RoadmapResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ideas/{ideaId}/mentor/conversations" : {
+      "get" : {
+        "tags" : [ "Mentor" ],
+        "summary" : "Mentor conversations about the idea, most recently active first",
+        "operationId" : "list",
+        "parameters" : [ {
+          "name" : "ideaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ConversationResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Mentor" ],
+        "summary" : "Start a mentor conversation about the idea",
+        "operationId" : "create",
+        "parameters" : [ {
+          "name" : "ideaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateConversationRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConversationResponse"
                 }
               }
             }
@@ -688,6 +888,29 @@
         }
       }
     },
+    "/api/v1/auth/verify-email" : {
+      "post" : {
+        "tags" : [ "Auth" ],
+        "summary" : "Confirm an email address with the token from the verification email",
+        "description" : "400 TOKEN_INVALID if the link is unknown, used or expired. Works signed in or not.",
+        "operationId" : "verifyEmail",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VerifyEmailRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/auth/register" : {
       "post" : {
         "tags" : [ "Auth" ],
@@ -713,6 +936,52 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/password-reset" : {
+      "post" : {
+        "tags" : [ "Auth" ],
+        "summary" : "Email a password-reset link",
+        "description" : "Always 202, whether or not the address has an account, so it cannot be used to find accounts.",
+        "operationId" : "requestPasswordReset",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasswordResetRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/password-reset/confirm" : {
+      "post" : {
+        "tags" : [ "Auth" ],
+        "summary" : "Set a new password with the token from the reset email",
+        "description" : "Signs out every session of the account. 400 TOKEN_INVALID for unknown, used or expired links.",
+        "operationId" : "confirmPasswordReset",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasswordResetConfirmRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
           }
         }
       }
@@ -865,7 +1134,7 @@
         "tags" : [ "Library" ],
         "summary" : "Search and filter the library",
         "description" : "All filters are optional and combine with AND. `status` may be repeated.",
-        "operationId" : "list",
+        "operationId" : "list_1",
         "parameters" : [ {
           "name" : "status",
           "in" : "query",
@@ -997,6 +1266,35 @@
         }
       }
     },
+    "/api/v1/roadmaps/{roadmapId}/export/markdown" : {
+      "get" : {
+        "tags" : [ "Roadmaps" ],
+        "summary" : "Download the roadmap as a Markdown checklist",
+        "description" : "Includes progress, the calendar estimate, dependencies and acceptance criteria.",
+        "operationId" : "exportMarkdown",
+        "parameters" : [ {
+          "name" : "roadmapId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "text/markdown" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/roadmaps/options" : {
       "get" : {
         "tags" : [ "Roadmaps" ],
@@ -1035,6 +1333,53 @@
         }
       }
     },
+    "/api/v1/mentor/conversations/{conversationId}" : {
+      "get" : {
+        "tags" : [ "Mentor" ],
+        "summary" : "A mentor conversation",
+        "operationId" : "get_4",
+        "parameters" : [ {
+          "name" : "conversationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConversationResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Mentor" ],
+        "summary" : "Delete a conversation and its messages",
+        "operationId" : "delete",
+        "parameters" : [ {
+          "name" : "conversationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/me" : {
       "get" : {
         "tags" : [ "Account" ],
@@ -1057,7 +1402,7 @@
         "tags" : [ "Account" ],
         "summary" : "Permanently delete the account and all its data",
         "description" : "Requires the password. Ends every session of this account.",
-        "operationId" : "delete",
+        "operationId" : "delete_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1080,7 +1425,7 @@
         "tags" : [ "Ideas" ],
         "summary" : "The user's generated ideas, newest first",
         "description" : "`recent=true` is the only supported listing today and may be omitted.",
-        "operationId" : "list_1",
+        "operationId" : "list_2",
         "parameters" : [ {
           "name" : "recent",
           "in" : "query",
@@ -1127,7 +1472,7 @@
         "tags" : [ "Ideas" ],
         "summary" : "A project idea with all details",
         "description" : "404 if it does not exist or belongs to another user.",
-        "operationId" : "get_4",
+        "operationId" : "get_5",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -1154,7 +1499,7 @@
         "tags" : [ "Ideas" ],
         "summary" : "Delete an idea",
         "description" : "Also removes it from the library. Variants of it are kept.",
-        "operationId" : "delete_1",
+        "operationId" : "delete_2",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -1262,7 +1607,7 @@
       "get" : {
         "tags" : [ "Explore" ],
         "summary" : "An exploration with its result",
-        "operationId" : "get_5",
+        "operationId" : "get_6",
         "parameters" : [ {
           "name" : "explorationId",
           "in" : "path",
@@ -1289,7 +1634,7 @@
         "tags" : [ "Explore" ],
         "summary" : "Delete an exploration",
         "description" : "409 JOB_RUNNING while it is running.",
-        "operationId" : "delete_2",
+        "operationId" : "delete_3",
         "parameters" : [ {
           "name" : "explorationId",
           "in" : "path",
@@ -1356,7 +1701,7 @@
       "get" : {
         "tags" : [ "Discovery" ],
         "summary" : "Status, interpretation, assumptions and ranked ideas of a request",
-        "operationId" : "get_6",
+        "operationId" : "get_7",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -1383,7 +1728,7 @@
         "tags" : [ "Discovery" ],
         "summary" : "Delete a history entry",
         "description" : "Its ideas are deleted too, except saved ones. 409 JOB_RUNNING while the request is still running.",
-        "operationId" : "delete_3",
+        "operationId" : "delete_4",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -1633,6 +1978,21 @@
         },
         "required" : [ "taskIds" ]
       },
+      "PhaseEstimateResponse" : {
+        "type" : "object",
+        "properties" : {
+          "phaseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "finish" : {
+            "type" : [ "string", "null" ],
+            "format" : "date",
+            "description" : "Null when the phase has no open task."
+          }
+        },
+        "required" : [ "finish", "phaseId" ]
+      },
       "PhaseResponse" : {
         "type" : "object",
         "properties" : {
@@ -1763,9 +2123,63 @@
           "completedAt" : {
             "type" : [ "string", "null" ],
             "format" : "date-time"
+          },
+          "schedule" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ScheduleResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Present once the roadmap has succeeded."
           }
         },
-        "required" : [ "assumptions", "budgetHours", "completedAt", "createdAt", "current", "errorCode", "errorMessage", "hoursPerWeek", "id", "ideaId", "phases", "progress", "refinement", "status", "summary", "timeframe", "versionNo" ]
+        "required" : [ "assumptions", "budgetHours", "completedAt", "createdAt", "current", "errorCode", "errorMessage", "hoursPerWeek", "id", "ideaId", "phases", "progress", "refinement", "schedule", "status", "summary", "timeframe", "versionNo" ]
+      },
+      "ScheduleResponse" : {
+        "type" : "object",
+        "description" : "Calendar estimate for the open tasks, worked through in roadmap order at the roadmap's weekly hours from startsOn (today, UTC). Done and skipped tasks take no time.",
+        "properties" : {
+          "startsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "finish" : {
+            "type" : [ "string", "null" ],
+            "format" : "date",
+            "description" : "Null when no open task is left."
+          },
+          "remainingHours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "phases" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PhaseEstimateResponse"
+            }
+          },
+          "tasks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskEstimateResponse"
+            }
+          }
+        },
+        "required" : [ "finish", "phases", "remainingHours", "startsOn", "tasks" ]
+      },
+      "TaskEstimateResponse" : {
+        "type" : "object",
+        "properties" : {
+          "taskId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "finish" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "finish", "taskId" ]
       },
       "TaskResponse" : {
         "type" : "object",
@@ -2036,6 +2450,161 @@
           }
         },
         "required" : [ "phaseId", "title" ]
+      },
+      "GitHubExportRequest" : {
+        "type" : "object",
+        "properties" : {
+          "repository" : {
+            "type" : "string",
+            "description" : "Target repository as owner/name.",
+            "example" : "octocat/hello-world",
+            "maxLength" : 140,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "repository" ]
+      },
+      "ExportedIssueResponse" : {
+        "type" : "object",
+        "properties" : {
+          "taskId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "number" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "number", "taskId", "title", "url" ]
+      },
+      "GitHubExportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "repository" : {
+            "type" : "string"
+          },
+          "created" : {
+            "type" : "array",
+            "description" : "Issues created by this export.",
+            "items" : {
+              "$ref" : "#/components/schemas/ExportedIssueResponse"
+            }
+          },
+          "existing" : {
+            "type" : "array",
+            "description" : "Open tasks that already had an issue in this repository.",
+            "items" : {
+              "$ref" : "#/components/schemas/ExportedIssueResponse"
+            }
+          },
+          "skipped" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Done or skipped tasks, which are not exported."
+          }
+        },
+        "required" : [ "created", "existing", "repository", "skipped" ]
+      },
+      "SendMessageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "string",
+            "maxLength" : 8000,
+            "minLength" : 0
+          },
+          "taskId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "A task of the idea's current roadmap the question is about."
+          }
+        },
+        "required" : [ "content" ]
+      },
+      "ConversationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ideaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          },
+          "messageCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "createdAt", "id", "ideaId", "messageCount", "title", "updatedAt" ]
+      },
+      "ExchangeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "question" : {
+            "$ref" : "#/components/schemas/MessageResponse"
+          },
+          "answer" : {
+            "$ref" : "#/components/schemas/MessageResponse"
+          },
+          "conversation" : {
+            "$ref" : "#/components/schemas/ConversationResponse"
+          }
+        },
+        "required" : [ "answer", "conversation", "question" ]
+      },
+      "MessageResponse" : {
+        "type" : "object",
+        "description" : "Assistant content is Markdown; render it without raw HTML.",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "seq" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "USER", "ASSISTANT" ]
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "truncated" : {
+            "type" : "boolean",
+            "description" : "The answer hit the length limit and is incomplete."
+          },
+          "taskId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "content", "createdAt", "id", "role", "seq", "taskId", "truncated" ]
       },
       "VariantRequest" : {
         "type" : "object",
@@ -2810,6 +3379,17 @@
           }
         }
       },
+      "CreateConversationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "type" : [ "string", "null" ],
+            "description" : "Optional; set from the first question otherwise.",
+            "maxLength" : 120,
+            "minLength" : 0
+          }
+        }
+      },
       "CompareRequest" : {
         "type" : "object",
         "properties" : {
@@ -2856,6 +3436,17 @@
         },
         "required" : [ "instruction" ]
       },
+      "VerifyEmailRequest" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "token" ]
+      },
       "RegisterRequest" : {
         "type" : "object",
         "properties" : {
@@ -2893,9 +3484,39 @@
           },
           "onboardingCompleted" : {
             "type" : "boolean"
+          },
+          "emailVerified" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "displayName", "email", "id", "onboardingCompleted" ]
+        "required" : [ "displayName", "email", "emailVerified", "id", "onboardingCompleted" ]
+      },
+      "PasswordResetRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "maxLength" : 254,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "email" ]
+      },
+      "PasswordResetConfirmRequest" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "newPassword" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "newPassword", "token" ]
       },
       "LoginRequest" : {
         "type" : "object",
@@ -3080,9 +3701,13 @@
           "defaultHoursPerWeek" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "githubExportEnabled" : {
+            "type" : "boolean",
+            "description" : "Whether GITHUB_TOKEN is set, so roadmaps can be exported as GitHub issues."
           }
         },
-        "required" : [ "defaultHoursPerWeek", "phases", "priorities", "scopes", "statuses", "timeframes" ]
+        "required" : [ "defaultHoursPerWeek", "githubExportEnabled", "phases", "priorities", "scopes", "statuses", "timeframes" ]
       },
       "ProfileOptionsResponse" : {
         "type" : "object",
@@ -3138,6 +3763,22 @@
           }
         },
         "required" : [ "durations", "experienceLevels", "interests", "learningObjectives", "orientations", "suggestedTechnologies", "technologyCategories", "technologyRelations" ]
+      },
+      "MessagePageResponse" : {
+        "type" : "object",
+        "description" : "Oldest first. When hasMore, request ?before=<seq of the first item> for older messages.",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MessageResponse"
+            }
+          },
+          "hasMore" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "hasMore", "items" ]
       },
       "PageResponseIdeaSummaryResponse" : {
         "type" : "object",

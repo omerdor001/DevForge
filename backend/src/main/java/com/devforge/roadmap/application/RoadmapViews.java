@@ -88,7 +88,8 @@ public final class RoadmapViews {
             @Nullable String errorCode,
             @Nullable String errorMessage,
             Instant createdAt,
-            @Nullable Instant completedAt) {
+            @Nullable Instant completedAt,
+            @Nullable RoadmapSchedule schedule) {
     }
 
     /** A version in the roadmap history of an idea. */

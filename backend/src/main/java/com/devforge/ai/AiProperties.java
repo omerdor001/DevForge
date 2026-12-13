@@ -40,7 +40,8 @@ public record AiProperties(
             /* Input + output tokens per user per UTC day; 0 disables the budget. */
             @DefaultValue("300000") long dailyTokenBudget,
             @DefaultValue("10") int roadmapPerHour,
-            @DefaultValue("10") int explorePerHour) {
+            @DefaultValue("10") int explorePerHour,
+            @DefaultValue("60") int mentorPerHour) {
     }
 
     /** USD per one million tokens, used for cost estimates only. */

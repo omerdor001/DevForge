@@ -138,6 +138,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/roadmaps/{roadmapId}/export/github": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a GitHub issue for every open task
+         * @description Tasks that already have an issue in the repository are skipped, so it can be run again after adding tasks or after a failure. 503 GITHUB_NOT_CONFIGURED without GITHUB_TOKEN; 502 GITHUB_EXPORT_FAILED when GitHub refuses (the message says why). 10 exports per hour.
+         */
+        post: operations["exportGitHub"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profile/skip-onboarding": {
         parameters: {
             query?: never;
@@ -149,6 +169,47 @@ export interface paths {
         put?: never;
         /** Finish onboarding without creating a profile */
         post: operations["skipOnboarding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mentor/conversations/{conversationId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Messages, newest page first (cursor: before = a message seq) */
+        get: operations["messages"];
+        put?: never;
+        /**
+         * Ask the mentor
+         * @description Synchronous: returns the stored question and answer. Rate limited; content at most 8000 characters. 409 CONFLICT_VERSION if another message was sent to the conversation meanwhile.
+         */
+        post: operations["send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/verification-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a new verification email
+         * @description Does nothing if the address is already verified. Earlier links stop working.
+         */
+        post: operations["resendVerification"];
         delete?: never;
         options?: never;
         head?: never;
@@ -210,6 +271,24 @@ export interface paths {
          * @description Returns 202 with a PENDING roadmap version; poll GET /roadmaps/{id}. It becomes current when it succeeds. 409 JOB_RUNNING while another version of this idea is generating.
          */
         post: operations["generate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ideas/{ideaId}/mentor/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mentor conversations about the idea, most recently active first */
+        get: operations["list"];
+        put?: never;
+        /** Start a mentor conversation about the idea */
+        post: operations["create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -347,6 +426,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/verify-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm an email address with the token from the verification email
+         * @description 400 TOKEN_INVALID if the link is unknown, used or expired. Works signed in or not.
+         */
+        post: operations["verifyEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/register": {
         parameters: {
             query?: never;
@@ -358,6 +457,46 @@ export interface paths {
         put?: never;
         /** Create an account and start a session */
         post: operations["register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password-reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Email a password-reset link
+         * @description Always 202, whether or not the address has an account, so it cannot be used to find accounts.
+         */
+        post: operations["requestPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password-reset/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set a new password with the token from the reset email
+         * @description Signs out every session of the account. 400 TOKEN_INVALID for unknown, used or expired links.
+         */
+        post: operations["confirmPasswordReset"];
         delete?: never;
         options?: never;
         head?: never;
@@ -433,7 +572,7 @@ export interface paths {
          * Search and filter the library
          * @description All filters are optional and combine with AND. `status` may be repeated.
          */
-        get: operations["list"];
+        get: operations["list_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -476,6 +615,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/roadmaps/{roadmapId}/export/markdown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the roadmap as a Markdown checklist
+         * @description Includes progress, the calendar estimate, dependencies and acceptance criteria.
+         */
+        get: operations["exportMarkdown"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/roadmaps/options": {
         parameters: {
             query?: never;
@@ -510,6 +669,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mentor/conversations/{conversationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A mentor conversation */
+        get: operations["get_4"];
+        put?: never;
+        post?: never;
+        /** Delete a conversation and its messages */
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -525,7 +702,7 @@ export interface paths {
          * Permanently delete the account and all its data
          * @description Requires the password. Ends every session of this account.
          */
-        delete: operations["delete"];
+        delete: operations["delete_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -542,7 +719,7 @@ export interface paths {
          * The user's generated ideas, newest first
          * @description `recent=true` is the only supported listing today and may be omitted.
          */
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -562,14 +739,14 @@ export interface paths {
          * A project idea with all details
          * @description 404 if it does not exist or belongs to another user.
          */
-        get: operations["get_4"];
+        get: operations["get_5"];
         put?: never;
         post?: never;
         /**
          * Delete an idea
          * @description Also removes it from the library. Variants of it are kept.
          */
-        delete: operations["delete_1"];
+        delete: operations["delete_2"];
         options?: never;
         head?: never;
         patch?: never;
@@ -637,14 +814,14 @@ export interface paths {
             cookie?: never;
         };
         /** An exploration with its result */
-        get: operations["get_5"];
+        get: operations["get_6"];
         put?: never;
         post?: never;
         /**
          * Delete an exploration
          * @description 409 JOB_RUNNING while it is running.
          */
-        delete: operations["delete_2"];
+        delete: operations["delete_3"];
         options?: never;
         head?: never;
         patch?: never;
@@ -675,14 +852,14 @@ export interface paths {
             cookie?: never;
         };
         /** Status, interpretation, assumptions and ranked ideas of a request */
-        get: operations["get_6"];
+        get: operations["get_7"];
         put?: never;
         post?: never;
         /**
          * Delete a history entry
          * @description Its ideas are deleted too, except saved ones. 409 JOB_RUNNING while the request is still running.
          */
-        delete: operations["delete_3"];
+        delete: operations["delete_4"];
         options?: never;
         head?: never;
         patch?: never;
@@ -812,6 +989,15 @@ export interface components {
         ReorderRequest: {
             taskIds: string[];
         };
+        PhaseEstimateResponse: {
+            /** Format: uuid */
+            phaseId: string;
+            /**
+             * Format: date
+             * @description Null when the phase has no open task.
+             */
+            finish: string | null;
+        };
         PhaseResponse: {
             /** Format: uuid */
             id: string;
@@ -868,6 +1054,28 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             completedAt: string | null;
+            /** @description Present once the roadmap has succeeded. */
+            schedule: components["schemas"]["ScheduleResponse"] | null;
+        };
+        /** @description Calendar estimate for the open tasks, worked through in roadmap order at the roadmap's weekly hours from startsOn (today, UTC). Done and skipped tasks take no time. */
+        ScheduleResponse: {
+            /** Format: date */
+            startsOn: string;
+            /**
+             * Format: date
+             * @description Null when no open task is left.
+             */
+            finish: string | null;
+            /** Format: int32 */
+            remainingHours: number;
+            phases: components["schemas"]["PhaseEstimateResponse"][];
+            tasks: components["schemas"]["TaskEstimateResponse"][];
+        };
+        TaskEstimateResponse: {
+            /** Format: uuid */
+            taskId: string;
+            /** Format: date */
+            finish: string;
         };
         TaskResponse: {
             /** Format: uuid */
@@ -954,6 +1162,75 @@ export interface components {
             /** @enum {string|null} */
             scope?: "MVP" | "OPTIONAL" | null;
             acceptanceCriteria?: string[] | null;
+        };
+        GitHubExportRequest: {
+            /**
+             * @description Target repository as owner/name.
+             * @example octocat/hello-world
+             */
+            repository: string;
+        };
+        ExportedIssueResponse: {
+            /** Format: uuid */
+            taskId: string;
+            title: string;
+            /** Format: int32 */
+            number: number;
+            url: string;
+        };
+        GitHubExportResponse: {
+            repository: string;
+            /** @description Issues created by this export. */
+            created: components["schemas"]["ExportedIssueResponse"][];
+            /** @description Open tasks that already had an issue in this repository. */
+            existing: components["schemas"]["ExportedIssueResponse"][];
+            /**
+             * Format: int32
+             * @description Done or skipped tasks, which are not exported.
+             */
+            skipped: number;
+        };
+        SendMessageRequest: {
+            content: string;
+            /**
+             * Format: uuid
+             * @description A task of the idea's current roadmap the question is about.
+             */
+            taskId?: string | null;
+        };
+        ConversationResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ideaId: string;
+            title: string | null;
+            /** Format: int32 */
+            messageCount: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ExchangeResponse: {
+            question: components["schemas"]["MessageResponse"];
+            answer: components["schemas"]["MessageResponse"];
+            conversation: components["schemas"]["ConversationResponse"];
+        };
+        /** @description Assistant content is Markdown; render it without raw HTML. */
+        MessageResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            seq: number;
+            /** @enum {string} */
+            role: "USER" | "ASSISTANT";
+            content: string;
+            /** @description The answer hit the length limit and is incomplete. */
+            truncated: boolean;
+            /** Format: uuid */
+            taskId: string | null;
+            /** Format: date-time */
+            createdAt: string;
         };
         VariantRequest: {
             /** @description Optional direction, e.g. "Make it a CLI". */
@@ -1190,6 +1467,10 @@ export interface components {
             /** @description How to change the current roadmap. */
             refinement?: string | null;
         };
+        CreateConversationRequest: {
+            /** @description Optional; set from the first question otherwise. */
+            title?: string | null;
+        };
         CompareRequest: {
             /** @description Two or three of your ideas. */
             ideaIds: string[];
@@ -1204,6 +1485,9 @@ export interface components {
             /** @description Optional new filters (search requests only). */
             filters?: components["schemas"]["SearchFilters"];
         };
+        VerifyEmailRequest: {
+            token: string;
+        };
         RegisterRequest: {
             /** Format: email */
             email: string;
@@ -1216,6 +1500,14 @@ export interface components {
             email: string;
             displayName: string;
             onboardingCompleted: boolean;
+            emailVerified: boolean;
+        };
+        PasswordResetRequest: {
+            email: string;
+        };
+        PasswordResetConfirmRequest: {
+            token: string;
+            newPassword: string;
         };
         LoginRequest: {
             email: string;
@@ -1277,6 +1569,8 @@ export interface components {
             timeframes: components["schemas"]["OptionResponse"][];
             /** Format: int32 */
             defaultHoursPerWeek: number;
+            /** @description Whether GITHUB_TOKEN is set, so roadmaps can be exported as GitHub issues. */
+            githubExportEnabled: boolean;
         };
         ProfileOptionsResponse: {
             experienceLevels: components["schemas"]["OptionResponse"][];
@@ -1288,6 +1582,11 @@ export interface components {
             technologyRelations: components["schemas"]["OptionResponse"][];
             /** @description The curated catalog, ordered by category then name. */
             suggestedTechnologies: components["schemas"]["TechnologyResponse"][];
+        };
+        /** @description Oldest first. When hasMore, request ?before=<seq of the first item> for older messages. */
+        MessagePageResponse: {
+            items: components["schemas"]["MessageResponse"][];
+            hasMore: boolean;
         };
         PageResponseIdeaSummaryResponse: {
             items: components["schemas"]["IdeaSummaryResponse"][];
@@ -1703,6 +2002,32 @@ export interface operations {
             };
         };
     };
+    exportGitHub: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roadmapId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubExportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubExportResponse"];
+                };
+            };
+        };
+    };
     skipOnboarding: {
         parameters: {
             query?: never;
@@ -1714,6 +2039,75 @@ export interface operations {
         responses: {
             /** @description OK */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    messages: {
+        parameters: {
+            query?: {
+                before?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                conversationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessagePageResponse"];
+                };
+            };
+        };
+    };
+    send: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeResponse"];
+                };
+            };
+        };
+    };
+    resendVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1817,6 +2211,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoadmapResponse"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ideaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationResponse"][];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ideaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateConversationRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationResponse"];
                 };
             };
         };
@@ -1984,6 +2426,28 @@ export interface operations {
             };
         };
     };
+    verifyEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyEmailRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     register: {
         parameters: {
             query?: never;
@@ -2005,6 +2469,50 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MeResponse"];
                 };
+            };
+        };
+    };
+    requestPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    confirmPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2104,7 +2612,7 @@ export interface operations {
             };
         };
     };
-    list: {
+    list_1: {
         parameters: {
             query?: {
                 status?: ("IDEA" | "PLANNED" | "IN_PROGRESS" | "COMPLETED" | "ARCHIVED")[];
@@ -2177,6 +2685,28 @@ export interface operations {
             };
         };
     };
+    exportMarkdown: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roadmapId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/markdown": string;
+                };
+            };
+        };
+    };
     options_1: {
         parameters: {
             query?: never;
@@ -2217,6 +2747,48 @@ export interface operations {
             };
         };
     };
+    get_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationResponse"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -2237,7 +2809,7 @@ export interface operations {
             };
         };
     };
-    delete: {
+    delete_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -2259,7 +2831,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query?: {
                 recent?: boolean;
@@ -2283,7 +2855,7 @@ export interface operations {
             };
         };
     };
-    get_4: {
+    get_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -2305,7 +2877,7 @@ export interface operations {
             };
         };
     };
-    delete_1: {
+    delete_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -2391,7 +2963,7 @@ export interface operations {
             };
         };
     };
-    get_5: {
+    get_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -2413,7 +2985,7 @@ export interface operations {
             };
         };
     };
-    delete_2: {
+    delete_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -2457,7 +3029,7 @@ export interface operations {
             };
         };
     };
-    get_6: {
+    get_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -2479,7 +3051,7 @@ export interface operations {
             };
         };
     };
-    delete_3: {
+    delete_4: {
         parameters: {
             query?: never;
             header?: never;

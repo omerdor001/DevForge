@@ -76,6 +76,12 @@ export function LoginPage() {
           error={errors.password?.message}
           {...form.register('password')}
         />
+        <Link
+          to="/forgot-password"
+          className="-mt-2 justify-self-end text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        >
+          Forgot your password?
+        </Link>
         <Button type="submit" disabled={login.isPending}>
           {login.isPending ? 'Signing in…' : 'Sign in'}
         </Button>

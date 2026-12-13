@@ -200,13 +200,15 @@ Tests
 ## Milestone 7: AI Project Mentor  `L`
 **Goal:** a project-aware mentor that guides rather than dumping code.
 
-- [ ] `V7__mentor.sql`: `mentor_conversations`, `mentor_messages`  `S`
-- [ ] Prompt `mentor.chat/v1`: explain, review decisions, break down tasks, suggest tests and edge cases, help debug from the context the user gives, respect the stack and roadmap, avoid scope creep, prefer guidance over large code blocks  `M`
-- [ ] `MentorContextBuilder`: idea + stack + roadmap progress + rolling summary + last N turns within a token budget. Summarisation on the FAST tier.  `M`
-- [ ] Endpoints: conversations CRUD, cursor-paginated messages, send message (rate-limited, 8k character limit)  `M`
-- [ ] Mentor panel on the idea and roadmap pages: conversation list, message list with sanitised Markdown and code blocks, composer, quick actions ("Break down this task", "Suggest tests for…" launched from a task)  `L`
-- [ ] *Stretch:* SSE streaming of responses
-- [ ] Tests: context builder truncation, summary folding, ownership, rate limit, Markdown sanitisation (XSS payloads rendered inert)
+- [x] `V7__mentor.sql`: `mentor_conversations`, `mentor_messages`  `S`
+- [x] Prompt `mentor.chat/v1` (`mentor/v1.system`, `v1.context`, `v1.summarize`): explain, review decisions, break down tasks, suggest tests and edge cases, help debug from the context the user gives, respect the stack and roadmap, avoid scope creep, prefer guidance over large code blocks  `M`
+- [x] `MentorContextBuilder`: idea + stack + roadmap progress + rolling summary + last N turns within a token budget. Summarisation on the FAST tier.  `M`
+- [x] Endpoints: conversations CRUD, cursor-paginated messages, send message (rate-limited, 8k character limit)  `M`
+- [x] Mentor page (`/ideas/:id/mentor`), linked from the idea and roadmap pages: conversation list, message list with sanitised Markdown and code blocks, composer, quick actions ("Break it down", "Suggest tests" launched from a task)  `L`
+- [ ] *Stretch:* SSE streaming of responses (not done; answers are synchronous)
+- [x] Tests: context builder truncation, summary folding, ownership, rate limit, Markdown sanitisation (XSS payloads rendered inert)
+
+**Status: ✅ done (2026-12-04)**, without the SSE stretch goal. See README "Decisions made during Milestone 7".
 
 **Exit:** a user holds a multi-turn conversation tied to a project, and the answers reflect the project's roadmap state.
 
@@ -215,16 +217,34 @@ Tests
 ## Milestone 8: Quality and deployment  `L`
 **Goal:** production readiness.
 
-- [ ] Test hardening: coverage report (JaCoCo; target ≥ 80% for service and validation packages), Playwright smoke suite (auth → discover → save → roadmap) running against Compose in CI using WireMock'd AI
-- [ ] Security review: OWASP ASVS L1 checklist, dependency scanning (Dependabot + OWASP Dependency-Check), `pnpm audit`, CSP tuning, rate-limit review, ownership test audit, secret scanning
-- [ ] Performance: N+1 query audit (Hibernate statistics in tests), indexes checked with `EXPLAIN`, frontend route code-splitting, bundle-size budget
-- [ ] Observability: Actuator health/readiness, Micrometer metrics (AI latency, tokens, failures by code), optional Prometheus endpoint
-- [ ] Email: verification and password reset through a pluggable mail sender (SMTP config)
-- [ ] CI/CD: build and push images to GHCR on tag, versioned releases, Flyway migrations at startup (prod) with a documented rollback approach
-- [ ] `docker-compose.prod.yml`, `application-prod.yml`, a reference deployment guide (TLS via a reverse proxy, backups for Postgres, env var reference)
-- [ ] Housekeeping job: purge unsaved ideas past the retention period (if approved), expired sessions, and custom (non-curated) technologies no longer referenced by any profile or idea
+- [x] Coverage: JaCoCo merges unit and integration coverage; `verify` fails below 80% lines for service (`*.application`) and AI/validation packages or 85% overall (currently 93–100% per service package). CI publishes the report and a per-package summary.
+- [x] Playwright smoke suite (auth → discover → save → roadmap → task progress, plus sign-in guard) against Compose in CI with WireMock'd AI (`e2e/`, `docker-compose.e2e.yml`)
+- [x] Security review: [ASVS L1 checklist](docs/security/asvs-l1-checklist.md) with an ownership audit of every endpoint, Dependabot (Maven, npm, Actions, Docker), `npm audit` in CI, CSP and header tuning, rate-limit review, security-event logging. OWASP Dependency-Check and GitHub secret scanning are owner actions listed in the checklist.
+- [x] Performance: N+1 audit (`QueryCountIT`, Hibernate statistics), route code-splitting (entry chunk 1,016 kB → 538 kB), gzip bundle budget in CI
+- [x] Performance: indexes checked with `EXPLAIN` on production-sized data ([review](docs/performance/explain-review.md), `scripts/perf`): reads already indexed; three missing foreign-key indexes added (V9), turning a 39 s account deletion into 1 s and a 278 s housekeeping purge into 3 s; housekeeping deletes in batches
+- [x] Observability: Actuator liveness/readiness, Micrometer AI metrics (latency, tokens, estimated cost by operation, model and outcome), opt-in Prometheus endpoint
+- [x] Email: verification and password reset through a pluggable mail sender (SMTP when `SMTP_HOST` is set, log fallback in development); hashed single-use tokens, no account enumeration, reset signs out every session; SPA pages for verify, forgot and reset plus an unverified-address banner
+- [x] CI/CD: CI on every branch; release workflow pushes images to GHCR and creates a GitHub release on `v*` tags; Flyway runs at startup with a documented backup-and-restore rollback
+- [x] `docker-compose.prod.yml`, `application-prod.yml`, [deployment guide](docs/deployment.md) (TLS via Caddy or nginx, Postgres backups and restore, upgrades, operations)
+- [x] Housekeeping job: unused custom technologies daily; unsaved ideas after `UNSAVED_IDEA_RETENTION` (off by default until the retention question in PLAN §10 is decided); expired sessions by Spring Session's own cleanup
+
+**Status: in progress.** Remaining: the owner actions in the security checklist (including an SMTP provider) and the `v1.0.0` tag.
 
 **Exit:** tagged release `v1.0.0` deployable from the docs alone. Security checklist signed off.
+
+---
+
+## Milestone 9: Roadmap export  `M`
+
+**Goal:** take a roadmap out of DevForge, and know when it will be done.
+
+- Calendar estimates: an estimated finish date for every open task, each phase and the roadmap, from the weekly hours. Updated on every task change.
+- Markdown export: a downloadable checklist with progress, dates, dependencies and acceptance criteria.
+- GitHub Issues export: one issue per open task through the GitHub API (`GITHUB_TOKEN`), with labels and `#` dependency links. Re-running creates only missing issues, so it is safe after a failure. Mentions are neutralised.
+
+**Exit:** estimates on the roadmap page; both exports covered by unit, integration (fake GitHub server) and UI tests.
+
+**Status: done** (2026-12-05).
 
 ---
 
@@ -232,7 +252,6 @@ Tests
 - GitHub OAuth login; personal API tokens for CLI use
 - Additional AI providers (Anthropic, Gemini) through `AIProvider`; per-operation provider routing
 - SSE streaming for discovery and mentor; Redis for rate limiting and caching when running multiple instances
-- Export a roadmap to Markdown or GitHub Issues; calendar estimates
 - Team projects and sharing (would need a proper collaboration model)
 - Community gallery of anonymised public ideas
 
@@ -246,4 +265,5 @@ M0 ─► M1 ─► M2 ─► M3 ─► M4 ─► M5 ══► (MVP v0.1.0)
                     │           └──► M7 (needs roadmap context)
                     └──── AI layer reused by M5, M6, M7
 M8 runs last, though CI, security basics and tests are built in from M1.
+M9 (export) builds on M5's roadmaps.
 ```

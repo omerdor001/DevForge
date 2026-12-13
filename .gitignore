@@ -11,6 +11,11 @@ backend/.mvn/wrapper/maven-wrapper.jar
 frontend/node_modules/
 frontend/dist/
 frontend/coverage/
+
+# End-to-end
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
 *.tsbuildinfo
 
 # IDE / OS
@@ -23,3 +28,6 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Performance review output
+scripts/perf/out/

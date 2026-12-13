@@ -13,6 +13,12 @@ server:
       cookie:
         secure: true
 
+devforge:
+  mail:
+    # Never write emails (they contain sign-in links) to production logs.
+    log-links: false
+    base-url: ${APP_BASE_URL}
+
 springdoc:
   api-docs:
     enabled: ${OPENAPI_ENABLED:false}

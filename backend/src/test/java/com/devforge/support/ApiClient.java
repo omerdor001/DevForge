@@ -83,10 +83,19 @@ public final class ApiClient {
     }
 
     public Response send(String method, String path, String body) {
+        return send(method, path, body, "application/json, application/problem+json");
+    }
+
+    /** A GET for a non-JSON resource (e.g. a download); only JSON bodies are parsed. */
+    public Response getAccepting(String path, String accept) {
+        return send("GET", path, null, accept);
+    }
+
+    private Response send(String method, String path, String body, String accept) {
         HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(baseUrl + path))
                 .method(method, body == null ? HttpRequest.BodyPublishers.noBody()
                         : HttpRequest.BodyPublishers.ofString(body))
-                .header("Accept", "application/json, application/problem+json");
+                .header("Accept", accept);
         if (body != null) {
             builder.header("Content-Type", "application/json");
         }
@@ -102,7 +111,8 @@ public final class ApiClient {
             HttpResponse<String> response = http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
             storeCookies(response.headers().allValues("Set-Cookie"));
             String raw = response.body();
-            JsonNode node = raw == null || raw.isBlank() ? null : JSON.readTree(raw);
+            boolean json = response.headers().firstValue("Content-Type").orElse("").contains("json");
+            JsonNode node = raw == null || raw.isBlank() || !json ? null : JSON.readTree(raw);
             return new Response(response.statusCode(), node, response.headers(), raw);
         } catch (IOException e) {
             throw new IllegalStateException(e);

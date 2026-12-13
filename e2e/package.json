@@ -1,0 +1,16 @@
+{
+  "name": "devforge-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Playwright smoke suite against the Docker Compose stack (see docker-compose.e2e.yml)",
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

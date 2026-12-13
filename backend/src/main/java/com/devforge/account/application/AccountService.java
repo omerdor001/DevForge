@@ -32,7 +32,8 @@ public class AccountService {
     public record Registration(String email, String password, String displayName) {
     }
 
-    public record AccountView(UUID id, String email, String displayName, boolean onboardingCompleted) {
+    public record AccountView(UUID id, String email, String displayName, boolean onboardingCompleted,
+            boolean emailVerified) {
     }
 
     /**
@@ -69,7 +70,8 @@ public class AccountService {
     @Transactional(readOnly = true)
     public AccountView get(UUID userId) {
         User user = users.findById(userId).orElseThrow(() -> ApiException.notFound("Account"));
-        return new AccountView(user.getId(), user.getEmail(), user.getDisplayName(), user.isOnboardingCompleted());
+        return new AccountView(user.getId(), user.getEmail(), user.getDisplayName(), user.isOnboardingCompleted(),
+                user.isEmailVerified());
     }
 
     @Transactional
