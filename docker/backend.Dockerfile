@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Build context: repository root.
 
-FROM eclipse-temurin:21-jdk AS build
+FROM eclipse-temurin:25-jdk AS build
 WORKDIR /workspace
 COPY backend/.mvn .mvn
 COPY backend/mvnw backend/pom.xml ./
@@ -11,7 +11,7 @@ RUN ./mvnw -B -q package -DskipTests && \
     mkdir -p target/extracted && \
     java -Djarmode=tools -jar target/*.jar extract --layers --launcher --destination target/extracted
 
-FROM eclipse-temurin:21-jre AS runtime
+FROM eclipse-temurin:25-jre AS runtime
 RUN groupadd --system devforge && useradd --system --gid devforge --no-create-home devforge
 WORKDIR /app
 COPY --from=build /workspace/target/extracted/dependencies/ ./
